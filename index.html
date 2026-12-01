@@ -136,7 +136,7 @@ section>.sub{color:var(--muted);max-width:68ch;margin-top:8px}
 .foot .wrap{padding-block:22px 28px}
 @media (prefers-reduced-motion: reduce){.co{transition:none}}
 /* One look on purpose: the hub sits on the brand's dark blue, like the logo decks. */
-.top{background:transparent} .nav a:hover{background:rgba(255,255,255,.08)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(12,28,73,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.1)} [id^="sec-"]{scroll-margin-top:96px} .nav a:hover{background:rgba(255,255,255,.08)}
 .hero{padding-block:clamp(48px,7vw,84px) clamp(32px,4vw,52px)} .hero h1{font-size:clamp(38px,6.4vw,74px);max-width:15ch;letter-spacing:-.02em;line-height:1.05}
 .hero h1 .rot{font-style:normal;display:inline-block;padding-bottom:.12em;-webkit-background-clip:text;background-clip:text;color:transparent;transition:opacity .35s ease} .hero h1 .rot.out{opacity:0}
 .hero h1{max-width:none} .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -173,7 +173,7 @@ section>h2{font-size:clamp(21px,2.4vw,26px)}
 .ask:hover{border-color:rgba(255,255,255,.7)}
 .ask{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;padding:6px 0;border:0;border-radius:0}
 .ask small{font-weight:400;font-size:12.5px;color:var(--muted)}
-@media (max-width:640px){.ask{margin-left:0}}
+@media (max-width:640px){.ask{margin-left:0} .top .wrap{flex-direction:column;align-items:stretch;gap:2px;padding-block:8px} .top .nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0} .top .nav::-webkit-scrollbar{display:none} .top .nav a{flex:none} .top .ask{flex-direction:row;align-items:baseline;gap:6px;padding:2px 0;font-size:12.5px}}
 /* Quieter logo tiles: no card around each one, just the picture, its name and two small download links. */
 .asset{background:transparent;border:0;border-radius:0;overflow:visible}
 .asset .pv{border-radius:16px;border:1px solid transparent} .asset .pv.dark{border-color:rgba(255,255,255,.2)}
