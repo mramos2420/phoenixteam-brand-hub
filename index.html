@@ -377,7 +377,9 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
     var stage = el('div', { class: 'famstage', role: 'img', 'aria-label': 'The icons of ' + DATA.brands.map(function (B) { return B.name; }).join(', ') + ' each form inside the same PhoenixTeam circle.' });
     stage.innerHTML = '<svg viewBox="-60 -60 1120 1120" aria-hidden="true"><g class="famgrid" fill="none" stroke="#fff"><rect x="0" y="0" width="1000" height="1000" stroke-opacity=".5" stroke-width="8"/>' +
       '<g stroke-opacity=".28" stroke-width="6"><line x1="500" y1="-40" x2="500" y2="1040"/><line x1="-40" y1="500" x2="1040" y2="500"/></g></g>' +
-      DATA.brands.map(function (B) { var c = B.circle; return '<path class="famline" data-k="' + B.key + '" transform="translate(' + (500 - c.cx) + ' 0)" d="' + c.outline + '" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linejoin="round" pathLength="100"/>'; }).join('') +
+      // every separate piece of an outline is its own line, so all the pieces of an icon are traced at the same moment and no line has to hurry to the next piece
+      DATA.brands.map(function (B) { var c = B.circle; return c.outline.split(/(?=M)/).filter(function (d) { return d.trim(); }).map(function (d) {
+        return '<path class="famline" data-k="' + B.key + '" transform="translate(' + (500 - c.cx) + ' 0)" d="' + d + '" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linejoin="round" pathLength="100"/>'; }).join(''); }).join('') +
       '<circle class="famring" cx="500" cy="500" r="500" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" pathLength="100" transform="rotate(-90 500 500)"/></svg>';
     DATA.brands.forEach(function (B) { var c = B.circle; stage.appendChild(el('img', { class: 'famicon ' + c.reveal, 'data-k': B.key, src: file(B.slug + '/' + B.file + '-icon-color.png'), alt: '',
       style: 'left:' + ((560 - c.cx) / 11.2) + '%;top:' + (60 / 11.2) + '%;width:' + (c.w / 11.2) + '%;height:' + (1000 / 11.2) + '%;--mx:' + (c.cx / c.w * 100) + '%;--from:' + (c.from || 0) + 'deg' })); });
