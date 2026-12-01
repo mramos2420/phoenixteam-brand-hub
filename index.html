@@ -215,7 +215,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
 .mstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 12px} .mtile{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .mtile img{width:72px;height:72px;object-fit:contain} .mtile .btn{background:none;border:0;box-shadow:none;color:var(--fg);padding:2px 6px;min-height:0;font-size:12px} .mtile span{font-size:12.5px;color:var(--muted);line-height:1.25}
 /* home page: how the brands connect. One circle in the middle of the page, and each brand's icon forms inside it in turn */
-.fam{margin:64px 0 32px;display:flex;justify-content:center} .famstage{position:relative;width:min(100%,230px);aspect-ratio:1} .famstage svg{display:block;width:100%;height:100%}
+.fam{margin:0 0 22px;display:flex;justify-content:center} .famstage{position:relative;width:min(100%,132px);aspect-ratio:1} .famstage svg{display:block;width:100%;height:100%}
 .famicon{position:absolute;max-width:none;opacity:0} .famring,.famline{stroke-dasharray:100;stroke-dashoffset:0} .famline{opacity:0}
 @property --p{syntax:'<percentage>';inherits:false;initial-value:100%}
 /* the color of the two birds arrives counter-clockwise, from the tail round to the head, the same way the blend itself runs */
@@ -412,12 +412,11 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
   }
   function home() {
     var kids = [el('div', { class: 'wrap' }, [
-      el('div', { class: 'hero' }, [el('h1', {}, ['The official brand kit for ', rotator()]), el('p', { text: 'Choose a company to download its logos, colors, fonts, templates and style guide.' })]),
+      el('div', { class: 'hero' }, [el('div', { id: 'sec-family', class: 'fam' }, [familyStage()]), el('h1', {}, ['The official brand kit for ', rotator()]), el('p', { text: 'Choose a company to download its logos, colors, fonts, templates and style guide.' })]),
       el('div', { class: 'cards' }, DATA.brands.map(function (B) {
         return el('a', { class: 'co', href: '#' + B.slug }, [el('div', { class: 'pic' }, [el('img', { src: file(B.slug + '/' + B.file + '-logo-color-for-dark.png'), alt: B.name + ' logo' })]), el('div', { class: 'bar', style: 'background:' + B.blend }),
           el('div', { class: 'txt' }, [el('h2', { text: B.name }), el('p', { text: B.about }), el('span', { class: 'go', text: 'Open the ' + B.name + ' page →' })])]);
       })),
-      el('section', { id: 'sec-family', class: 'fam' }, [familyStage()])
     ])];
     app.replaceChildren.apply(app, kids);
     var fam = document.querySelector('#sec-family .famstage'); if (fam) playWhenSeen(fam);
