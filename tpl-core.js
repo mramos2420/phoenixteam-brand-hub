@@ -9,10 +9,11 @@ const NAVY = '0D1E40', DEEP = '0C1C49', MUTED = '55638A', LINE = 'D9DEE8', SOFT 
 //   chart      the chart colors, in order
 //   tint       the pale fill behind icons and tags, and its outline
 //   blend      the brand blend for shapes;  icon: the blend for icons, the Done marks and the sparkle
+//   mascots    true for PhoenixTeam: Flare and Pivot appear small on a few sample slides, and one slide holds every mascot picture
 //   endorse    the line that ties the brand to PhoenixTeam; a picture of it in the PhoenixTeam blend sits at the foot of the two title slides, away from the logo
 // PhoenixTeam only: red is never a flat color. It appears only as the short first part of the blend, which is mostly dark orange to light orange.
 const BRANDS = {
-  pt:      { accent: 'F5681E', onDark: 'F5681E', second: 'FF9A22', line: 'ED461F', chart: ['F5681E', DEEP, 'FF9A22'], tint: 'FFF2E8', tintLine: 'FBD3B8', extra: 'ED461F',
+  pt:      { mascots: true, accent: 'F5681E', onDark: 'F5681E', second: 'FF9A22', line: 'ED461F', chart: ['F5681E', DEEP, 'FF9A22'], tint: 'FFF2E8', tintLine: 'FBD3B8', extra: 'ED461F',
              blend: [[0, 'D4182A'], [10000, 'E9331F'], [34000, 'F5681E'], [100000, 'FF9A22']], icon: [[0, 'D4182A'], [35000, 'E9331F'], [100000, 'F5681E']],
              titleNote: 'Title slide. Color one phrase of the title orange, the way the website does.' },
   burst:   { accent: '5567E3', onDark: '07B1D8', second: '07B1D8', line: '5567E3', chart: ['5567E3', DEEP, '07B1D8'], tint: 'EEF1FD', tintLine: 'C9D2F8', extra: 'A61CEF',
@@ -84,6 +85,8 @@ async function build(PptxGenJS, JSZip, INFO, get) {
     s.addImage({ data: await icon(name, 'blend'), x: x + size * 0.22, y: y + size * 0.22, w: size * 0.56, h: size * 0.56, objectName: nm('Icon') }); };
   const add = (master, section, t, lab, notes) => { const s = pres.addSlide({ masterName: master, sectionTitle: section }); if (t) s.addText(t, { placeholder: 'title' }); if (lab) s.addText(lab, { placeholder: 'label' }); if (notes) s.addNotes(notes); return s; };
   const acc = (a, b, dark) => [{ text: a }, { text: b, options: { color: dark ? ON_DARK : C.accent1 } }];      // words are flat orange; the blend is kept for shapes and artwork, where it draws the same in every program
+  // a mascot, small and out of the way of the words; every mascot picture is square
+  const mascot = async (s, name, x, y, size) => { if (BR.mascots) s.addImage({ data: await get('mascot-' + name), x, y, w: size, h: size, altText: name.replace(/-/g, ' '), objectName: nm('Mascot') }); };
   let s;
 
   // ------------------------------------------------------------------ sample slides
@@ -100,6 +103,8 @@ async function build(PptxGenJS, JSZip, INFO, get) {
     tx(s, r[0], { x: M + 0.95, y, w: 8.6, h: 0.4, fontSize: 20, bold: true }); tx(s, r[1], { x: M + 0.95, y: y + 0.42, w: 8.6, h: 0.36, fontSize: 14, color: MUTED });
     tx(s, r[2], { x: W - M - 1.6, y: y + 0.14, w: 1.6, h: 0.4, fontSize: 16, bold: true, align: 'right' });
     if (i < ag.length - 1) s.addShape(pres.ShapeType.line, { x: M, y: y + 0.94, w: CW, h: 0, line: { color: LINE, width: 0.75 }, objectName: nm('Rule') }); });
+
+  await mascot(s, 'Flare-coffee', W - M - 1.2, 0.6, 1.2);
 
   pres.addSection({ title: 'Layouts' });
   s = add('Section', 'Layouts', 'Section title', 'Part one', 'Section divider. Use it between the main parts of a longer deck.'); s.addText('A short line that says what this section covers.', { placeholder: 'subtitle' });
@@ -179,6 +184,8 @@ async function build(PptxGenJS, JSZip, INFO, get) {
     pill(s, done ? 'Done' : 'Next', x + 0.22, y + 0.3, 0.9, done ? { color: BR.onBlend || WHITE, fill: { color: AS_ICON }, line: { color: SOLID, width: 0 } } : { color: ON_DARK, fill: { color: DEEP }, line: { color: ON_DARK, width: 0.75 } });
     tx(s, 'Month and day', { x: x + 1.35, y: y + 0.13, w: half - 1.6, h: 0.3, fontSize: 13, bold: true, color: ON_DARK }); tx(s, 'Name the milestone in a few words.', { x: x + 1.35, y: y + 0.45, w: half - 1.6, h: 0.32, fontSize: 14, color: C.background1 }); }
 
+  await mascot(s, 'Pivot-flying', W - M - 1.9, 0.35, 1.9);
+
   s = add('Title only', 'Layouts', 'Charts pick up the brand colors on their own', 'Results', 'A chart with a short comment. Charts take the theme colors in this order.');
   s.addChart(pres.charts.BAR, ['This year', 'Last year', 'Two years ago'].map((name, k) => ({ name, labels: ['First quarter', 'Second quarter', 'Third quarter', 'Fourth quarter'], values: [[42, 51, 58, 66], [35, 40, 47, 52], [28, 31, 36, 41]][k] })), {
     x: M, y: 2.05, w: 7.6, h: 4.45, barDir: 'col', barGrouping: 'clustered', barGapWidthPct: 60, chartColors: BR.chart, showLegend: true, legendPos: 'b', legendFontFace: '+mn-lt', legendFontSize: 12, legendColor: NAVY,
@@ -188,12 +195,21 @@ async function build(PptxGenJS, JSZip, INFO, get) {
 
   s = add('Statement', 'Layouts', 'A quotation or a single statement goes here, set large enough to read from the back of the room.', null, 'A quotation, a single statement or a conclusion.'); s.addText('Name, title and organization', { placeholder: 'source' });
 
+  if (BR.mascots) {
+    s = add('Title only, dark', 'Layouts', 'Flare and Pivot', 'Mascots', 'Every picture of the mascots. Copy one onto your own slide, keep it small and away from the words, and delete this slide if you do not need it.');
+    const fl = ['standing', 'happy', 'wink', 'thumbs-up', 'high-five', 'jump-for-joy', 'coffee', 'laptop'], fw = CW / 8;
+    for (let i = 0; i < 8; i++) await mascot(s, 'Flare-' + fl[i], M + i * fw + (fw - 1.36) / 2, 2.0, 1.36);
+    const row = ['Together-high-five', 'Pivot-waving', 'Pivot-presenting', 'Pivot-at-work', 'Pivot-flying'], rw = CW / 5;
+    for (let i = 0; i < 5; i++) await mascot(s, row[i], M + i * rw + (rw - 2.5) / 2, 3.75, 2.5);
+  }
+
   pres.addSection({ title: 'Closing' });
   s = add('Title only', 'Closing', 'Next steps', 'After this meeting', 'Numbered next steps. Each has a short name and a sentence that says what will happen.');
   for (let i = 0; i < 5; i++) { const y = 2.05 + i * 0.9; box(s, M, y, CW, 0.76);
     s.addText('0' + (i + 1), { shape: pres.ShapeType.roundRect, rectRadius: 0.08, x: M + 0.14, y: y + 0.13, w: 0.5, h: 0.5, fontSize: 13, bold: true, color: BR.onBlend || C.background1, fill: { color: AS_BLEND }, align: 'center', valign: 'middle', margin: 0, objectName: nm('Number') });
     tx(s, 'Name the step', { x: M + 0.9, y: y + 0.1, w: 3.2, h: 0.56, fontSize: 15, bold: true, valign: 'middle' }); tx(s, 'Say what will happen, who owns it and when it is due.', { x: M + 4.2, y: y + 0.1, w: CW - 4.5, h: 0.56, fontSize: 14, color: MUTED, valign: 'middle' }); }
-  s = add('Closing', 'Closing', 'Thank you', null, 'Closing slide.'); s.addText('Name, title and contact details', { placeholder: 'contact' });
+  await mascot(s, 'Flare-thumbs-up', W - M - 1.2, 0.6, 1.2);
+  s = add('Closing', 'Closing', 'Thank you', null, 'Closing slide.'); s.addText('Name, title and contact details', { placeholder: 'contact' }); await mascot(s, 'Pivot-waving', W - M - 1.5, 5.35, 1.5);
 
   const zip = await JSZip.loadAsync(await pres.write({ outputType: 'arraybuffer' })); let swapped = 0;
   // pptxgenjs writes Office's stock colors into the theme; this puts the brand's colors and name there instead.
