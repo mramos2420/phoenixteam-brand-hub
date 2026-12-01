@@ -234,6 +234,12 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
 /* print and embroidery logos: a quieter set, so its tiles are about half the size of the web logos */
 .grid.small.tiny{grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:16px 12px} .tiny .asset .pv{height:58px;padding:11px 12px;border-radius:10px} .tiny .asset h3{font-size:12px;line-height:1.3} .tiny .asset .btn.sm{font-size:12px} .tiny .asset .acts{gap:10px}
 #sec-print>h2{font-size:clamp(20px,2.2vw,24px)}
+/* solid color logos: the limit on their use is part of the heading, and a notice stops the first download */
+#sec-print>h2 small{font-family:var(--body,inherit);font-size:.62em;font-weight:500;color:var(--muted)}
+.caution{margin:10px 0 16px;max-width:68ch;font-size:15px;color:var(--muted)} .caution strong{color:#FFB25C;font-weight:700}
+.veil{position:fixed;inset:0;z-index:60;background:rgba(4,10,30,.72);display:flex;align-items:center;justify-content:center;padding:20px}
+.warnbox{width:min(100%,520px);background:#0F2256;border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:26px 26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.warnbox h3{font-size:20px;margin:0 0 10px} .warnbox p{color:var(--muted);font-size:15.5px;line-height:1.5;margin:0 0 20px} .warnbox .btnrow{gap:10px;flex-wrap:wrap}
 </style>
 
 <header class="top"><div class="wrap">
@@ -320,6 +326,33 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
   function row(kids) { return el('div', { class: 'btnrow' }, kids); }
   function fileCard(title, text, thumb, alt, btn) { return el('article', { class: 'file' }, [el('div', { class: 'pv' }, [el('img', { src: thumb, alt: alt, loading: 'lazy' })]), el('div', { class: 'tx' }, [el('h3', { text: title }), el('p', { text: text }), btn])]); }
   function section(id, title, sub, kids) { return el('section', { id: 'sec-' + id }, [el('h2', { text: title }), sub ? el('p', { class: 'sub', text: sub }) : null].concat(kids)); }
+  // The solid color logos are for print and embroidery only, and they are not the official logo. The heading says so, a line above the tiles says so,
+  // and the first download from the section in a visit stops to say so, with a way straight to the web and digital logos.
+  var solidOk = false;
+  function solidSection(B, items) {
+    var grid = el('div', { class: 'grid small tiny', style: 'margin-top:0' }, items.map(function (i) { return asset(B, i, true); }));
+    grid.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('button'); if (!btn || solidOk) return;
+      e.stopPropagation(); e.preventDefault();
+      warn('These are not the official ' + B.name + ' logos', 'The solid color logos are only for embroidery, engraving and single-color print. For websites, presentations, documents and anything else, use the web and digital logos.',
+        'Go to the web and digital logos', function () { var t = document.getElementById('sec-logos'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+        'Download the solid color logo', function () { solidOk = true; btn.click(); });
+    }, true);
+    var sec = section('print', 'Solid color logos', null, [el('p', { class: 'caution' }, [el('strong', { text: 'For print and embroidery use only. ' }), 'These are not the official logos. For everything else, download the web and digital logos.']), el('div', { class: 'panel' }, [grid])]);
+    sec.querySelector('h2').appendChild(el('small', { text: ' (for print and embroidery use only)' }));
+    return sec;
+  }
+  // A small notice in the middle of the page with a recommended action and another way on. The page has no browser pop-ups, so this is built into it.
+  function warn(title, text, mainLabel, mainDo, otherLabel, otherDo) {
+    var last = document.activeElement, main = el('button', { class: 'btn', type: 'button', text: mainLabel }), other = el('button', { class: 'btn alt', type: 'button', text: otherLabel });
+    var box = el('div', { class: 'warnbox', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': title }, [el('h3', { text: title }), el('p', { text: text }), el('div', { class: 'btnrow' }, [main, other])]);
+    var veil = el('div', { class: 'veil' }, [box]);
+    function close() { veil.remove(); document.removeEventListener('keydown', key); if (last && last.focus) last.focus(); }
+    function key(e) { if (e.key === 'Escape') close(); }
+    main.addEventListener('click', function () { close(); mainDo(); }); other.addEventListener('click', function () { close(); otherDo(); });
+    veil.addEventListener('click', function (e) { if (e.target === veil) close(); }); document.addEventListener('keydown', key);
+    document.body.appendChild(veil); main.focus();
+  }
   function fontsPanel() {
     return el('div', { class: 'panel row' }, [el('div', { style: 'max-width:62ch' }, [el('h3', { text: 'Sora and Hanken Grotesk', style: 'font-size:18px' }), el('p', { style: 'color:var(--muted);margin-top:6px', text: 'Both fonts are free. Install them before you open a template.' })]),
       makeBtn('Download the fonts', 'fonts')]);
@@ -392,7 +425,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
 
   function company(B) {
     var logos = B.items.filter(function (i) { return i.group === 'logo' || i.group === 'icon'; }); var solids = B.items.filter(function (i) { return i.group === 'solid'; }); var monos = B.items.filter(function (i) { return i.group === 'mono'; });
-    var jump = el('div', { class: 'jump' }, [['logos', 'Web and digital logos'], ['templates', 'Templates'], ['print', 'Print and embroidery'], ['signature', 'Email signature'], ['linkedin', 'LinkedIn banners'], ['mascots', 'Mascots'], ['guide', 'Style guide'], ['colors', 'Colors'], ['fonts', 'Fonts']].filter(function (j) { return (j[0] !== 'linkedin' || B.banners.length) && (j[0] !== 'mascots' || B.mascots.length); }).map(function (j) {
+    var jump = el('div', { class: 'jump' }, [['logos', 'Web and digital logos'], ['templates', 'Templates'], ['print', 'Solid color logos'], ['signature', 'Email signature'], ['linkedin', 'LinkedIn banners'], ['mascots', 'Mascots'], ['guide', 'Style guide'], ['colors', 'Colors'], ['fonts', 'Fonts']].filter(function (j) { return (j[0] !== 'linkedin' || B.banners.length) && (j[0] !== 'mascots' || B.mascots.length); }).map(function (j) {
       var b = el('button', { type: 'button', text: j[1] }); b.addEventListener('click', function () { var t = document.getElementById('sec-' + j[0]); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return b; }));
     var band = el('div', { class: 'band' }, [el('div', { class: 'wrap' }, [
       el('a', { class: 'back', href: '#home', text: '← All companies' }),
@@ -407,7 +440,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
         fileCard('Presentation template', 'A widescreen deck of sample slides in light and dark.', file(B.slug + '/thumbs/powerpoint.jpg'), 'The first slide of the ' + B.name + ' presentation template', row([claudeBtn(B.claude.slides), makeBtn('PowerPoint', 'pptx', B, B.claude.slides ? 'alt' : '')])),
         fileCard('Document template', 'A letter-size document with styles for headings, lists and tables.', file(B.slug + '/thumbs/word.jpg'), 'The first page of the ' + B.name + ' document template', row([claudeBtn(B.claude.doc), makeBtn('Word', 'docx', B, B.claude.doc ? 'alt' : '')])),
         fileCard('Letterhead', 'A one-page letter with the logo at the top and the website at the foot.', file(B.slug + '/thumbs/letterhead.jpg'), 'The ' + B.name + ' letterhead', row([makeBtn('Word', 'letter', B, '')]))])]),
-      section('print', 'Print and embroidery logos', 'Solid color, black and white versions. Use these only for embroidery, engraving and single-color print.', [el('div', { class: 'panel' }, [el('div', { class: 'grid small tiny', style: 'margin-top:0' }, byTile(solids.concat(monos)).map(function (i) { return asset(B, i, true); }))])]),
+      solidSection(B, byTile(solids.concat(monos))),
       section('signature', 'Email signature', 'Type your details, copy the signature you want, and paste it into your Outlook signature settings.', [SigUI.panel(B, { el: el, toast: toast, file: file, makeBtn: makeBtn })]),
       B.banners.length ? section('linkedin', 'LinkedIn banners', 'Add one to the top of your LinkedIn profile. The logo sits on the right, clear of your profile photo.', [el('div', { class: 'panel' }, [el('div', { class: 'grid', style: 'margin-top:0' }, B.banners.map(function (n) {
         return el('article', { class: 'asset' }, [el('div', { class: 'pv banner' }, [el('img', { src: file(n.thumb), alt: B.name + ' LinkedIn banner, ' + n.title.toLowerCase(), loading: 'lazy' })]),
