@@ -1,0 +1,9 @@
+PhoenixTeam family brand fonts
+
+Sora is used for headings and for the names in the logos. Hanken Grotesk is used for body text.
+Both are free to use under the SIL Open Font License, which is included in this folder.
+
+To install on Windows: select all the .ttf files, right-click and choose Install.
+To install on a Mac: select all the .ttf files, double-click and choose Install Font.
+
+Close and reopen Word and PowerPoint after installing. The templates will then show the brand fonts.

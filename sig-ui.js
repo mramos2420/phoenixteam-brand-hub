@@ -1,0 +1,115 @@
+/* The email signature builder on each company page. A person types their details, sees both signatures (without a photo and with one), and copies either straight from the page into Outlook.
+   Copying from the page keeps every picture at full quality, which copying out of a Word document on a Mac does not.
+   SigUI.panel(B, h) returns the panel; h carries the page's own helpers { el, toast, file, makeBtn }. */
+window.SigUI = (function () {
+  'use strict';
+  var SITE = { pt: 'www.phoenixoutcomes.com', burst: 'www.phoenixburst.ai', bluephx: 'www.bluphx.com', futures: 'www.aifutures.com' };
+  var NAVY = '#0D1E40', BODY = '#1D2A44', RULE = '#C9D0DD', FONT = 'Arial,Helvetica,sans-serif';
+  var LOGO_H = 26, PHOTO = 92, LINE_TALL = [3, 124];
+  var cache = {};
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+  function dataUrl(path) {
+    if (!cache[path]) cache[path] = fetch(path).then(function (r) { if (!r.ok) throw { code: 'missing' }; return r.blob(); }).then(function (blob) {
+      return new Promise(function (ok, no) { var fr = new FileReader(); fr.onload = function () { ok(fr.result); }; fr.onerror = no; fr.readAsDataURL(blob); }); }).catch(function (e) { cache[path] = null; throw e; });
+    return cache[path];
+  }
+  // A photo of any shape becomes a round picture, cut from its middle, at twice the size it is shown.
+  function roundPhoto(file) {
+    return new Promise(function (ok, no) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var n = PHOTO * 2, c = document.createElement('canvas'); c.width = n; c.height = n; var x = c.getContext('2d'), s = Math.min(img.naturalWidth, img.naturalHeight);
+        x.beginPath(); x.arc(n / 2, n / 2, n / 2, 0, Math.PI * 2); x.closePath(); x.clip(); x.imageSmoothingQuality = 'high';
+        x.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, n, n); URL.revokeObjectURL(url); ok(c.toDataURL('image/png'));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); no({ code: 'photo' }); }; img.src = url;
+    });
+  }
+  // A phone's mail app narrows a signature to fit the screen. The width is held with min-width and the height is left to follow it,
+  // so a picture can never be narrowed while it keeps its full height, which is what squeezes a round photo into an oval.
+  function img(src, w, h, alt) { return '<img src="' + src + '" width="' + w + '" height="' + h + '" alt="' + esc(alt) + '" style="display:block;width:' + w + 'px;min-width:' + w + 'px;max-width:' + w + 'px;height:auto;border:0">'; }
+  function cell(w, pad, inner) { return '<td width="' + (w + pad * 2) + '" style="padding:0 ' + pad + 'px;vertical-align:middle;width:' + w + 'px;min-width:' + w + 'px">' + inner + '</td>'; }
+  function p(style, inner) { return '<p style="margin:0;font-family:' + FONT + ';' + style + '">' + inner + '</p>'; }
+  var gap = '<span style="color:' + RULE + '">&nbsp;&nbsp;|&nbsp;&nbsp;</span>';
+
+  // The signature as plain email markup: one table, every style written on the element, so it survives the paste into a mail program.
+  function markup(B, v, pics, photo) {
+    var site = SITE[B.key], contact = [];
+    if (v.phone) contact.push('<span style="white-space:nowrap">' + esc(v.phone) + '</span>');
+    if (v.email) contact.push('<a href="mailto:' + esc(v.email) + '" style="color:' + BODY + ';text-decoration:none;white-space:nowrap">' + esc(v.email) + '</a>');
+    var title = v.title ? '<span style="color:' + B.text + '">' + esc(v.title) + '</span>' : '';
+    var line = img(pics.tall, LINE_TALL[0], LINE_TALL[1], '');
+    // Both signatures end with the full logo. The one with a photo starts with the photo; the one without starts with the gradient line.
+    var text = p('font-size:19px;line-height:24px;font-weight:bold;color:' + NAVY, esc(v.name)) +
+      p('font-size:14px;line-height:19px;padding-bottom:9px;color:' + B.text, title) +
+      (contact.length ? p('font-size:13px;line-height:19px;color:' + BODY, contact.join(gap)) : '') +
+      p('font-size:13px;line-height:19px', '<a href="https://' + site + '" style="color:' + B.text + ';font-weight:bold;text-decoration:none">' + site + '</a>') +
+      p('padding-top:10px', img(pics.logo, Math.round(LOGO_H * B.logoRatio), LOGO_H, B.name));
+    var lead = photo ? cell(PHOTO, 0, img(photo, PHOTO, PHOTO, v.name)) + cell(LINE_TALL[0], 20, line)
+      : '<td width="' + (LINE_TALL[0] + 20) + '" style="padding:0 20px 0 0;vertical-align:middle;width:' + LINE_TALL[0] + 'px;min-width:' + LINE_TALL[0] + 'px">' + line + '</td>';
+    return '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border:0"><tbody><tr>' + lead + '<td style="padding:0;vertical-align:middle">' + text + '</td></tr></tbody></table>';
+  }
+  function plain(B, v) { return [v.name, v.title, B.name, v.phone, v.email, SITE[B.key]].filter(Boolean).join('\n'); }
+
+  function panel(B, h) {
+    var el = h.el, pics = null, photo = null, fields = {}, shown = {};
+    var sample = { name: 'Full Name', title: 'Job Title', phone: '000.000.0000', email: 'name@email.com' };
+    var placeholder = h.file(B.slug + '/sig/headshot.png');
+    function preview() { var v = el('div', { class: 'sigpv' }); v.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) e.preventDefault(); }); return v; }      // the links are for the email, not for this page
+    var viewPlain = preview(), viewPhoto = preview();
+    function values() { var v = {}; Object.keys(sample).forEach(function (k) { v[k] = shown[k] && !shown[k].checked ? '' : (fields[k].value.trim() || sample[k]); }); return v; }
+    function draw() { if (!pics) return; viewPlain.innerHTML = markup(B, values(), pics, null); viewPhoto.innerHTML = markup(B, values(), pics, photo || placeholder); }
+    // The phone number and the email address can each be left out of the signature with the tick box beside them.
+    function field(key, label, type, optional) {
+      var i = el('input', { type: type || 'text', placeholder: sample[key], autocomplete: 'off', id: 'sig-' + B.key + '-' + key }); fields[key] = i; i.addEventListener('input', draw);
+      if (!optional) return el('label', { for: i.id }, [label, i]);
+      var box = el('input', { type: 'checkbox', checked: true, id: i.id + '-on' }); shown[key] = box;
+      box.addEventListener('change', function () { i.disabled = !box.checked; draw(); });
+      return el('div', { class: 'opt' }, [el('label', { for: i.id, text: label }), el('label', { class: 'tick', for: box.id }, [box, 'Include']), i]);
+    }
+
+    function copier(view, withPhoto) {
+      var b = el('button', { class: 'btn', type: 'button', text: 'Copy this signature', disabled: true });
+      b.addEventListener('click', function () {
+        var html = markup(B, values(), pics, withPhoto ? photo : null), text = plain(B, values());
+        function done() { h.toast('Copied. Paste it into your Outlook signature settings.'); }
+        function bySelection() {
+          var r = document.createRange(), s = window.getSelection(), ok = false; r.selectNodeContents(view); s.removeAllRanges(); s.addRange(r);
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          if (ok) { s.removeAllRanges(); done(); } else h.toast('The signature is selected. Press Command C on a Mac, or Control C on Windows, to copy it.');
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+            navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]).then(done, bySelection); return;
+          }
+        } catch (e) { /* fall through to copying the selection */ }
+        bySelection();
+      });
+      return b;
+    }
+    var copyPlain = copier(viewPlain, false), copyPhoto = copier(viewPhoto, true);
+
+    var pick = el('input', { type: 'file', accept: 'image/*', hidden: true });
+    var add = el('button', { class: 'btn alt sm', type: 'button', text: 'Add your photo' });
+    add.addEventListener('click', function () { pick.click(); });
+    pick.addEventListener('change', function () {
+      var f = pick.files && pick.files[0]; pick.value = ''; if (!f) return;
+      roundPhoto(f).then(function (url) { photo = url; add.textContent = 'Change the photo'; copyPhoto.disabled = !pics; draw(); }, function () { h.toast('That picture could not be opened. Try a JPG or PNG file.'); });
+    });
+
+    var base = h.file(B.slug + '/sig/');
+    Promise.all([dataUrl(base + 'logo-2x.png'), dataUrl(base + 'divider-tall-2x.png')]).then(function (u) {
+      pics = { logo: u[0], tall: u[1] }; copyPlain.disabled = false; copyPhoto.disabled = !photo; draw();
+    }, function () { viewPlain.textContent = 'The signature could not be loaded. Reload the page and try again.'; });
+
+    return el('div', { class: 'panel sigbox' }, [
+      el('div', { class: 'sig' }, [
+        el('div', {}, [field('name', 'Full name'), field('title', 'Job title'), field('phone', 'Phone', 'tel', true), field('email', 'Email', 'email', true),
+          el('div', { class: 'photo' }, [el('label', { text: 'Photo, for the signature with a photo' }), el('div', { class: 'btnrow' }, [add, pick])])]),
+        el('div', {}, [
+          el('h4', { text: 'Without a photo' }), viewPlain, el('div', { class: 'btnrow' }, [copyPlain]),
+          el('h4', { text: 'With a photo', style: 'margin-top:28px' }), viewPhoto, el('div', { class: 'btnrow' }, [copyPhoto])])])]);
+  }
+  return { panel: panel, markup: markup };
+})();
