@@ -231,6 +231,9 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
 .famstage.play .famicon.on.out{animation:famout .5s ease-in both} .famstage.still .famicon.on{opacity:1}
 @keyframes famdraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}} @keyframes famin{from{opacity:0}to{opacity:1}} @keyframes famout{from{opacity:1}to{opacity:0}}
 @keyframes famtrace{0%{stroke-dashoffset:100;opacity:1}55%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}} @keyframes famfill{from{--p:0%;opacity:1}to{--p:100%;opacity:1}}
+/* print and embroidery logos: a quieter set, so its tiles are about half the size of the web logos */
+.grid.small.tiny{grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:16px 12px} .tiny .asset .pv{height:58px;padding:11px 12px;border-radius:10px} .tiny .asset h3{font-size:12px;line-height:1.3} .tiny .asset .btn.sm{font-size:12px} .tiny .asset .acts{gap:10px}
+#sec-print>h2{font-size:clamp(20px,2.2vw,24px)}
 </style>
 
 <header class="top"><div class="wrap">
@@ -389,7 +392,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
 
   function company(B) {
     var logos = B.items.filter(function (i) { return i.group === 'logo' || i.group === 'icon'; }); var solids = B.items.filter(function (i) { return i.group === 'solid'; }); var monos = B.items.filter(function (i) { return i.group === 'mono'; });
-    var jump = el('div', { class: 'jump' }, [['logos', 'Main logos'], ['print', 'Print and embroidery'], ['templates', 'Templates'], ['signature', 'Email signature'], ['linkedin', 'LinkedIn banners'], ['mascots', 'Mascots'], ['guide', 'Style guide'], ['colors', 'Colors'], ['fonts', 'Fonts']].filter(function (j) { return (j[0] !== 'linkedin' || B.banners.length) && (j[0] !== 'mascots' || B.mascots.length); }).map(function (j) {
+    var jump = el('div', { class: 'jump' }, [['logos', 'Web and digital logos'], ['templates', 'Templates'], ['signature', 'Email signature'], ['linkedin', 'LinkedIn banners'], ['mascots', 'Mascots'], ['guide', 'Style guide'], ['print', 'Print and embroidery'], ['colors', 'Colors'], ['fonts', 'Fonts']].filter(function (j) { return (j[0] !== 'linkedin' || B.banners.length) && (j[0] !== 'mascots' || B.mascots.length); }).map(function (j) {
       var b = el('button', { type: 'button', text: j[1] }); b.addEventListener('click', function () { var t = document.getElementById('sec-' + j[0]); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return b; }));
     var band = el('div', { class: 'band' }, [el('div', { class: 'wrap' }, [
       el('a', { class: 'back', href: '#home', text: '← All companies' }),
@@ -399,8 +402,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
       el('div', { class: 'blend', style: 'background:' + B.blend })])]);
     var pngOnly = B.items.some(function (i) { return !i.svg; });
     var body = el('div', { class: 'wrap' }, [jump,
-      section('logos', 'Main logos', 'Use these on websites, presentations, documents and anything else on a screen.', [el('div', { class: 'panel' }, [el('div', { class: 'grid', style: 'margin-top:0' }, mainOrder(logos).map(function (i) { return asset(B, i); })), el('div', { class: 'btnrow', style: 'margin-top:24px' }, [makeBtn('Download all logos', 'zip', B, 'alt')])])]),
-      section('print', 'Print and embroidery logos', 'Solid color, black and white versions. Use these only for embroidery, engraving and single-color print.', [el('div', { class: 'panel' }, [el('div', { class: 'grid small', style: 'margin-top:0' }, byTile(solids.concat(monos)).map(function (i) { return asset(B, i, true); }))])]),
+      section('logos', 'Web and digital logos', 'The full-color logos. Use these on websites, presentations, documents and anything else on a screen.', [el('div', { class: 'panel' }, [el('div', { class: 'grid', style: 'margin-top:0' }, mainOrder(logos).map(function (i) { return asset(B, i); })), el('div', { class: 'btnrow', style: 'margin-top:24px' }, [makeBtn('Download all logos', 'zip', B, 'alt')])])]),
       section('templates', 'Templates', 'Install the fonts before you open the PowerPoint or Word files.', [el('div', { class: 'files three' }, [
         fileCard('Presentation template', 'A widescreen deck of sample slides in light and dark.', file(B.slug + '/thumbs/powerpoint.jpg'), 'The first slide of the ' + B.name + ' presentation template', row([claudeBtn(B.claude.slides), makeBtn('PowerPoint', 'pptx', B, B.claude.slides ? 'alt' : '')])),
         fileCard('Document template', 'A letter-size document with styles for headings, lists and tables.', file(B.slug + '/thumbs/word.jpg'), 'The first page of the ' + B.name + ' document template', row([claudeBtn(B.claude.doc), makeBtn('Word', 'docx', B, B.claude.doc ? 'alt' : '')])),
@@ -417,6 +419,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
       section('guide', 'Style guide', 'The official rules for the ' + B.name + ' logo, colors and typography.', [el('div', { class: 'files' }, [
         fileCard(B.name + ' brand style guide', 'A PDF of ' + B.guide.pages + ' pages.', file(B.slug + '/thumbs/guide.jpg'), 'The cover of the ' + B.name + ' brand style guide', dlBtn('Download the style guide', B.guide.path, B.guide.size)),
         el('article', { class: 'file' }, [el('div', { class: 'pv' }, [el('img', { src: file(B.slug + '/thumbs/guide-2.jpg'), alt: 'The color page of the ' + B.name + ' brand style guide', loading: 'lazy' })]), el('div', { class: 'tx' }, [el('h3', { text: 'What the guide covers' }), el('p', { text: 'Each page gives a rule and shows it.' })])])])]),
+      section('print', 'Print and embroidery logos', 'Solid color, black and white versions. Use these only for embroidery, engraving and single-color print.', [el('div', { class: 'panel' }, [el('div', { class: 'grid small tiny', style: 'margin-top:0' }, byTile(solids.concat(monos)).map(function (i) { return asset(B, i, true); }))])]),
       section('colors', 'Colors', 'Click a color to copy its HEX value.', [el('div', { class: 'panel' }, [el('div', { class: 'blendbar', style: 'background:' + B.blend }), el('div', { class: 'swatches' }, B.colors.map(swatch)),
         el('div', { class: 'swatches', style: 'margin-top:14px' }, DATA.common.map(swatch))])]),
       section('fonts', 'Fonts', 'Sora sets headings and Hanken Grotesk sets body text.', [el('div', { class: 'type' }, [
