@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="fl-title">
+  <title id="fl-title">Flare</title>
+  <defs>
+    <clipPath id="fl-disc">
+      <circle cx="256" cy="256" r="256" />
+    </clipPath>
+    <linearGradient id="fl-eye" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.45" stop-color="#08080D" />
+      <stop offset="1" stop-color="#33241C" />
+    </linearGradient>
+    <linearGradient id="fl-orange" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FEB54C" />
+      <stop offset="0.55" stop-color="#FDA638" />
+      <stop offset="1" stop-color="#FB9C2C" />
+    </linearGradient>
+    <clipPath id="fl-body-clip">
+      <path d="M0,-142 C114,-142 196,-66 196,70 C196,190 118,268 0,268 C-118,268 -196,190 -196,70 C-196,-66 -114,-142 0,-142 Z" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#fl-disc)">
+    <rect width="512" height="512" fill="#0C1C49" />
+    <g transform="translate(256 306) rotate(-5) scale(0.95)">
+      <g stroke-linejoin="round" stroke-width="8">
+        <g transform="translate(146 -66)">
+          <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(92) scale(0.6)" fill="#DD271B" stroke="#DD271B" />
+          <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(24) scale(0.66)" fill="#DD271B" stroke="#DD271B" />
+          <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(58) scale(0.8)" fill="#F43E2E" stroke="#F43E2E" />
+          <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(92) scale(0.36)" fill="#FEC33A" stroke="#FEC33A" />
+          <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(24) scale(0.4)" fill="#FEC33A" stroke="#FEC33A" />
+          <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(58) scale(0.5)" fill="#FEC33A" stroke="#FEC33A" />
+        </g>
+        <g transform="translate(-146 -66)">
+          <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(-92) scale(0.6)" fill="#DD271B" stroke="#DD271B" />
+          <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(-24) scale(0.66)" fill="#DD271B" stroke="#DD271B" />
+          <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(-58) scale(0.8)" fill="#F43E2E" stroke="#F43E2E" />
+          <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(-92) scale(0.36)" fill="#FEC33A" stroke="#FEC33A" />
+          <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(-24) scale(0.4)" fill="#FEC33A" stroke="#FEC33A" />
+          <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(-58) scale(0.5)" fill="#FEC33A" stroke="#FEC33A" />
+        </g>
+      </g>
+      <g transform="translate(0 -132)" stroke-linejoin="round" stroke-width="8">
+        <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(-38) scale(0.84)" fill="#DD271B" stroke="#DD271B" />
+        <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(38) scale(0.84)" fill="#DD271B" stroke="#DD271B" />
+        <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="scale(1.12)" fill="#F43E2E" stroke="#F43E2E" />
+        <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(-38) scale(0.52)" fill="#FEC33A" stroke="#FEC33A" />
+        <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="rotate(38) scale(0.52)" fill="#FEC33A" stroke="#FEC33A" />
+        <path d="M0,8 C42,-4 46,-66 0,-104 C-46,-66 -42,-4 0,8 Z" transform="scale(0.72)" fill="#FEC33A" stroke="#FEC33A" />
+      </g>
+      <path d="M0,-142 C114,-142 196,-66 196,70 C196,190 118,268 0,268 C-118,268 -196,190 -196,70 C-196,-66 -114,-142 0,-142 Z" fill="#F0881D" />
+      <g clip-path="url(#fl-body-clip)">
+        <path d="M0,-142 C114,-142 196,-66 196,70 C196,190 118,268 0,268 C-118,268 -196,190 -196,70 C-196,-66 -114,-142 0,-142 Z" fill="url(#fl-orange)" transform="translate(-9 -11)" />
+        <ellipse cx="-3" cy="290" rx="156" ry="126" fill="#FFFFFF" />
+      </g>
+      <path d="M-146,-40 C-136,-78 -106,-104 -70,-116" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="10" stroke-linecap="round" />
+      <circle cx="-154" cy="-8" r="5.5" fill="#FFFFFF" fill-opacity="0.5" />
+      <g>
+        <ellipse cx="-86" cy="-8" rx="33" ry="38" fill="url(#fl-eye)" />
+        <ellipse cx="86" cy="-8" rx="33" ry="38" fill="url(#fl-eye)" />
+        <circle cx="-95.5" cy="-22.5" r="11.4" fill="#FFFFFF" />
+        <circle cx="76.5" cy="-22.5" r="11.4" fill="#FFFFFF" />
+        <circle cx="-102.5" cy="1.5" r="5" fill="#FFFFFF" />
+        <circle cx="69.5" cy="1.5" r="5" fill="#FFFFFF" />
+        <ellipse cx="-134" cy="50" rx="26" ry="15.5" fill="#FDB5DF" transform="rotate(-8 -134 50)" />
+        <ellipse cx="134" cy="50" rx="26" ry="15.5" fill="#FDB5DF" transform="rotate(8 134 50)" />
+        <g transform="translate(0 20) scale(1.3)">
+          <path d="M-19,11 Q0,38 19,11 Q0,21 -19,11 Z" fill="#EC8612" stroke="#EC8612" stroke-width="4" stroke-linejoin="round" />
+          <path d="M-27,5 Q-27,-19 0,-23 Q27,-19 27,5 Q13,17 0,18 Q-13,17 -27,5 Z" fill="#FEC741" stroke="#FEC741" stroke-width="3.5" stroke-linejoin="round" />
+          <ellipse cx="-7" cy="-10" rx="9" ry="4.2" fill="#FFF0AA" transform="rotate(-14 -7 -10)" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

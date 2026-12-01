@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="pv-title">
+  <title id="pv-title">Pivot</title>
+  <defs>
+    <clipPath id="pv-disc">
+      <circle cx="256" cy="256" r="256" />
+    </clipPath>
+    <radialGradient id="pv-pom" cx="0.36" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#FF8A3D" />
+      <stop offset="0.5" stop-color="#F8450F" />
+      <stop offset="1" stop-color="#D32502" />
+    </radialGradient>
+    <linearGradient id="pv-eye" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.45" stop-color="#08080D" />
+      <stop offset="1" stop-color="#2B2A36" />
+    </linearGradient>
+    <linearGradient id="pv-cup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7D6F83" />
+      <stop offset="1" stop-color="#55495C" />
+    </linearGradient>
+    <linearGradient id="pv-white" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.35" stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#EEF0F7" />
+    </linearGradient>
+    <clipPath id="pv-head-clip">
+      <path d="M0,-140 C96,-140 156,-90 156,8 C156,98 104,140 0,140 C-104,140 -156,98 -156,8 C-156,-90 -96,-140 0,-140 Z" />
+    </clipPath>
+    <clipPath id="pv-body-clip">
+      <path d="M118,570 C118,486 178,452 256,452 C334,452 394,486 394,570 Z" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#pv-disc)">
+    <rect width="512" height="512" fill="#0C1C49" />
+    <path d="M118,570 C118,486 178,452 256,452 C334,452 394,486 394,570 Z" fill="#FFFFFF" />
+    <g clip-path="url(#pv-body-clip)">
+      <ellipse cx="264" cy="454" rx="122" ry="30" fill="#CDCFDF" />
+    </g>
+    <rect x="214" y="428" width="84" height="42" rx="15" fill="#685D6E" />
+    <g transform="translate(256 304) rotate(-6)">
+      <g stroke-linecap="round" fill="none">
+        <path d="M-120,-92 L-128,-196" stroke="#0E0E14" stroke-width="13" />
+        <path d="M120,-92 L140,-190" stroke="#0E0E14" stroke-width="13" />
+        <path d="M-124,-104 L-130,-160" stroke="#3C3C4C" stroke-width="3" />
+        <path d="M119,-104 L130,-158" stroke="#3C3C4C" stroke-width="3" />
+      </g>
+      <g>
+        <circle cx="-128" cy="-196" r="31" fill="url(#pv-pom)" />
+        <circle cx="140" cy="-190" r="31" fill="url(#pv-pom)" />
+      </g>
+      <g>
+        <ellipse cx="-165" cy="12" rx="31" ry="64" fill="url(#pv-cup)" />
+        <ellipse cx="165" cy="12" rx="31" ry="64" fill="url(#pv-cup)" />
+        <ellipse cx="-186" cy="12" rx="15" ry="40" fill="#CDCFDF" />
+        <ellipse cx="-187.5" cy="9.5" rx="13" ry="37" fill="#FFFFFF" />
+        <ellipse cx="186" cy="12" rx="15" ry="40" fill="#CDCFDF" />
+        <ellipse cx="184.5" cy="9.5" rx="13" ry="37" fill="#FFFFFF" />
+      </g>
+      <path d="M0,-140 C96,-140 156,-90 156,8 C156,98 104,140 0,140 C-104,140 -156,98 -156,8 C-156,-90 -96,-140 0,-140 Z" fill="#D0D2E2" />
+      <g clip-path="url(#pv-head-clip)">
+        <path d="M0,-140 C96,-140 156,-90 156,8 C156,98 104,140 0,140 C-104,140 -156,98 -156,8 C-156,-90 -96,-140 0,-140 Z" fill="url(#pv-white)" transform="translate(-9 -12)" />
+        <path d="M-140,-170 L140,-170 L100,-122 Q0,-66 -100,-122 Z" fill="#BDBCC8" />
+        <path d="M100,-122 Q0,-66 -100,-122" fill="none" stroke="#D5D4DE" stroke-width="9" />
+        <path d="M0,-146 L0,-99" fill="none" stroke="#A3A2B0" stroke-width="3.5" />
+      </g>
+      <g>
+        <ellipse cx="-80" cy="-2" rx="32" ry="37" fill="url(#pv-eye)" />
+        <ellipse cx="80" cy="-2" rx="32" ry="37" fill="url(#pv-eye)" />
+        <circle cx="-89.5" cy="-16" r="11" fill="#FFFFFF" />
+        <circle cx="70.5" cy="-16" r="11" fill="#FFFFFF" />
+        <circle cx="-96" cy="7" r="4.8" fill="#FFFFFF" />
+        <circle cx="64" cy="7" r="4.8" fill="#FFFFFF" />
+        <rect x="-113" y="48" width="44" height="24" rx="11" fill="#F4380A" />
+        <rect x="69" y="48" width="44" height="24" rx="11" fill="#F4380A" />
+        <path d="M-42,40 Q0,80 42,40" fill="none" stroke="#0B0A10" stroke-width="8.5" stroke-linecap="round" />
+      </g>
+    </g>
+  </g>
+</svg>
