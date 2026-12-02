@@ -90,6 +90,8 @@ async function build(PptxGenJS, JSZip, INFO, get) {
   let s;
 
   // ------------------------------------------------------------------ sample slides
+  // A one-off deck built on these layouts (an announcement, say) passes its own slides in INFO.slides; the template itself gets the sample slides.
+  if (typeof INFO.slides === 'function') await INFO.slides({ pres, add, acc, tx, box, chip, icon, mascot, nm, C, W, H, M, CW, MUTED, PALE, LINE, ON_DARK, AS_BLEND, WHITE, NAVY, DEEP }); else {
   pres.addSection({ title: 'Opening' });
   s = add('Title', 'Opening', acc('Presentation title with ', 'an accent phrase.'), null, BR.titleNote || 'Title slide. Color one phrase of the title in the brand color.');
   s.addText('A subtitle that says who this is for and what they will get from it.', { placeholder: 'subtitle' }); s.addText('Presenter name, month and year', { placeholder: 'date' });
@@ -211,6 +213,7 @@ async function build(PptxGenJS, JSZip, INFO, get) {
   await mascot(s, 'Flare-thumbs-up', W - M - 1.2, 0.6, 1.2);
   s = add('Closing', 'Closing', 'Thank you', null, 'Closing slide.'); s.addText('Name, title and contact details', { placeholder: 'contact' }); await mascot(s, 'Pivot-waving', W - M - 1.5, 5.35, 1.5);
 
+  }
   const zip = await JSZip.loadAsync(await pres.write({ outputType: 'arraybuffer' })); let swapped = 0;
   // pptxgenjs writes Office's stock colors into the theme; this puts the brand's colors and name there instead.
   const slots = ['dk1', 'lt1', 'dk2', 'lt2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'], part = 'ppt/theme/theme1.xml';
