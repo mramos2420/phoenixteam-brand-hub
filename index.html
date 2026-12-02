@@ -173,6 +173,7 @@ section>h2{font-size:clamp(21px,2.4vw,26px)}
 .ask:hover{border-color:rgba(255,255,255,.7)}
 .ask{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;padding:6px 0;border:0;border-radius:0}
 .ask small{font-weight:400;font-size:12.5px;color:var(--muted)}
+.fontnote{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:10px 0 22px} .fontnote p{color:var(--muted);margin:0}
 @media (max-width:640px){.ask{margin-left:0} .top .wrap{flex-direction:column;align-items:stretch;gap:2px;padding-block:8px} .top .nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0} .top .nav::-webkit-scrollbar{display:none} .top .nav a{flex:none} .top .ask{flex-direction:row;align-items:baseline;gap:6px;padding:2px 0;font-size:12.5px}}
 /* Quieter logo tiles: no card around each one, just the picture, its name and two small download links. */
 .asset{background:transparent;border:0;border-radius:0;overflow:visible}
@@ -299,8 +300,15 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
   function makeBtn(label, kind, B, cls) {
     var name = kind === 'fonts' ? 'PhoenixTeam-brand-fonts.zip' : B.file + { zip: '-logos.zip', pptx: '-PowerPoint-template.pptx', docx: '-Word-template.docx', letter: '-Letterhead.docx', sig: '-Email-signature.docx' }[kind];
     var b = el('button', { class: 'btn dl ' + (cls || ''), type: 'button' }, [label, el('small', { text: { zip: 'ZIP', fonts: 'ZIP', pptx: 'PPTX', docx: 'DOCX', letter: 'DOCX', sig: 'DOCX' }[kind] })]);
-    b.addEventListener('click', function () { deliver(function () { var H = window.HubBuild; if (!H) return Promise.reject({ code: 'library' }); return kind === 'fonts' ? H.fontsZip() : kind === 'zip' ? H.logosZip(B) : H[kind](B); }, name, b, true); }); return b;
+    function go() { if (kind === 'fonts') fontsOk = true; deliver(function () { var H = window.HubBuild; if (!H) return Promise.reject({ code: 'library' }); return kind === 'fonts' ? H.fontsZip() : kind === 'zip' ? H.logosZip(B) : H[kind](B); }, name, b, true); }
+    b.addEventListener('click', function () {
+      // PowerPoint and Word files need the brand fonts installed, so the first one in a visit offers the fonts first
+      if (OFFICE[kind] && !fontsOk) return warn('Install the brand fonts first', 'Without Sora and Hanken Grotesk, ' + OFFICE[kind] + ' shows other fonts. Install them, then reopen ' + OFFICE[kind] + '.',
+        'Download the fonts', function () { fontsBtn.click(); }, 'I have them, download the file', function () { fontsOk = true; go(); });
+      go();
+    }); return b;
   }
+  var fontsOk = false, OFFICE = { pptx: 'PowerPoint', docx: 'Word', letter: 'Word' }, fontsBtn = makeBtn('Download the fonts', 'fonts', null, 'alt sm');
 
   function copy(text, node) {
     function ok() { node.classList.add('done'); node.querySelector('.cp').textContent = 'Copied ' + text; setTimeout(function () { node.classList.remove('done'); node.querySelector('.cp').textContent = 'Click to copy'; }, 1800); }
@@ -436,7 +444,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
     var pngOnly = B.items.some(function (i) { return !i.svg; });
     var body = el('div', { class: 'wrap' }, [jump,
       section('logos', 'Web and digital logos', 'The full-color logos. Use these on websites, presentations, documents and anything else on a screen.', [el('div', { class: 'panel' }, [el('div', { class: 'grid', style: 'margin-top:0' }, mainOrder(logos).map(function (i) { return asset(B, i); })), el('div', { class: 'btnrow', style: 'margin-top:24px' }, [makeBtn('Download all logos', 'zip', B, 'alt')])])]),
-      section('templates', 'Templates', 'Install the fonts before you open the PowerPoint or Word files.', [el('div', { class: 'files three' }, [
+      section('templates', 'Templates', null, [el('div', { class: 'fontnote' }, [el('p', { text: 'Install the brand fonts before you open a template.' }), makeBtn('Download the fonts', 'fonts', null, 'alt sm')]), el('div', { class: 'files three' }, [
         fileCard('Presentation template', 'A widescreen deck of sample slides in light and dark.', file(B.slug + '/thumbs/powerpoint.jpg'), 'The first slide of the ' + B.name + ' presentation template', row([claudeBtn(B.claude.slides), makeBtn('PowerPoint', 'pptx', B, B.claude.slides ? 'alt' : '')])),
         fileCard('Document template', 'A letter-size document with styles for headings, lists and tables.', file(B.slug + '/thumbs/word.jpg'), 'The first page of the ' + B.name + ' document template', row([claudeBtn(B.claude.doc), makeBtn('Word', 'docx', B, B.claude.doc ? 'alt' : '')])),
         fileCard('Letterhead', 'A one-page letter with the logo at the top and the website at the foot.', file(B.slug + '/thumbs/letterhead.jpg'), 'The ' + B.name + ' letterhead', row([makeBtn('Word', 'letter', B, '')]))])]),
