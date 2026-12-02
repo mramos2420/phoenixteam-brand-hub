@@ -303,7 +303,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
     function go() { if (kind === 'fonts') fontsOk = true; deliver(function () { var H = window.HubBuild; if (!H) return Promise.reject({ code: 'library' }); return kind === 'fonts' ? H.fontsZip() : kind === 'zip' ? H.logosZip(B) : H[kind](B); }, name, b, true); }
     b.addEventListener('click', function () {
       // PowerPoint and Word files need the brand fonts installed, so the first one in a visit offers the fonts first
-      if (OFFICE[kind] && !fontsOk) return warn('Install the brand fonts first', 'Without Sora and Hanken Grotesk, ' + OFFICE[kind] + ' shows other fonts. Install them, then reopen ' + OFFICE[kind] + '.',
+      if (OFFICE[kind] && !fontsOk) return warn('Install the brand fonts first', 'Without Sora and Hanken Grotesk, ' + OFFICE[kind] + ' shows other fonts. After you install them, quit ' + OFFICE[kind] + ' completely and open it again, or the fonts will not show.',
         'Download the fonts', function () { fontsBtn.click(); }, 'I have them, download the file', function () { fontsOk = true; go(); });
       go();
     }); return b;
@@ -444,7 +444,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
     var pngOnly = B.items.some(function (i) { return !i.svg; });
     var body = el('div', { class: 'wrap' }, [jump,
       section('logos', 'Web and digital logos', 'The full-color logos. Use these on websites, presentations, documents and anything else on a screen.', [el('div', { class: 'panel' }, [el('div', { class: 'grid', style: 'margin-top:0' }, mainOrder(logos).map(function (i) { return asset(B, i); })), el('div', { class: 'btnrow', style: 'margin-top:24px' }, [makeBtn('Download all logos', 'zip', B, 'alt')])])]),
-      section('templates', 'Templates', null, [el('div', { class: 'fontnote' }, [el('p', { text: 'Install the brand fonts before you open a template.' }), makeBtn('Download the fonts', 'fonts', null, 'alt sm')]), el('div', { class: 'files three' }, [
+      section('templates', 'Templates', null, [el('div', { class: 'fontnote' }, [el('p', { text: 'Install the brand fonts, then quit and reopen PowerPoint or Word before you open a template.' }), makeBtn('Download the fonts', 'fonts', null, 'alt sm')]), el('div', { class: 'files three' }, [
         fileCard('Presentation template', 'A widescreen deck of sample slides in light and dark.', file(B.slug + '/thumbs/powerpoint.jpg'), 'The first slide of the ' + B.name + ' presentation template', row([claudeBtn(B.claude.slides), makeBtn('PowerPoint', 'pptx', B, B.claude.slides ? 'alt' : '')])),
         fileCard('Document template', 'A letter-size document with styles for headings, lists and tables.', file(B.slug + '/thumbs/word.jpg'), 'The first page of the ' + B.name + ' document template', row([claudeBtn(B.claude.doc), makeBtn('Word', 'docx', B, B.claude.doc ? 'alt' : '')])),
         fileCard('Letterhead', 'A one-page letter with the logo at the top and the website at the foot.', file(B.slug + '/thumbs/letterhead.jpg'), 'The ' + B.name + ' letterhead', row([makeBtn('Word', 'letter', B, '')]))])]),
