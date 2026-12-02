@@ -32,8 +32,9 @@ window.HubBuild = (function () {
   function logosZip(B) {
     return load('zip').then(function () {
       var zip = new JSZip(), root = B.file + '-logos/', jobs = [];
-      B.items.forEach(function (it) { ['png', 'svg'].forEach(function (ext) { if (!it[ext]) return;
-        jobs.push(bytes(B.slug + '/' + it.file + '.' + ext).then(function (b) { zip.file(root + ext.toUpperCase() + '/' + it.file + '.' + ext, b, { createFolders: false }); })); }); });
+      // the print versions are password protected, so the ZIP holds the web and digital logos only, in PNG, SVG and EPS
+      B.items.forEach(function (it) { if (it.lock) return; ['png', 'svg', 'eps'].forEach(function (ext) { if (!it[ext]) return;
+        jobs.push(bytes(B.slug + '/' + (ext === 'eps' ? 'eps/' : '') + it.file + '.' + ext).then(function (b) { zip.file(root + ext.toUpperCase() + '/' + it.file + '.' + ext, b, { createFolders: false }); })); }); });
       return Promise.all(jobs).then(function () { return zip.generateAsync({ type: 'blob', compression: 'DEFLATE' }); });
     });
   }
