@@ -45,7 +45,10 @@ window.SigUI = (function () {
     if (v.phone) contact.push('<span style="white-space:nowrap">' + esc(v.phone) + '</span>');
     if (v.email) contact.push('<a href="mailto:' + esc(v.email) + '" style="color:' + BODY + ';text-decoration:none;white-space:nowrap">' + esc(v.email) + '</a>');
     var title = v.title ? '<span style="color:' + B.text + '">' + esc(v.title) + '</span>' : '';
-    var line = img(pics.tall, LINE_TALL[0], LINE_TALL[1], '');
+    // The line on the left runs the full height of the text beside it, so it grows and shrinks as lines are added or left out.
+    // Each part's height is known from its line height: name 24, title 19 plus 9 below, each contact line 19, the website 19, and the logo 26 plus 10 above.
+    var tall = 24 + (v.title ? 19 : 0) + 9 + (contact.length ? 19 : 0) + (v.address ? 19 : 0) + 19 + 10 + LOGO_H;
+    var line = '<img src="' + pics.tall + '" width="' + LINE_TALL[0] + '" height="' + tall + '" alt="" style="display:block;width:' + LINE_TALL[0] + 'px;min-width:' + LINE_TALL[0] + 'px;height:' + tall + 'px;border:0">';
     var web = '<a href="https://' + site + '" style="color:' + B.text + ';font-weight:bold;text-decoration:none">' + site + '</a>';
     // Both signatures end with the full logo. The one with a photo starts with the photo; the one without starts with the gradient line.
     var text = p('font-size:19px;line-height:24px;font-weight:bold;color:' + NAVY, esc(v.name)) +
