@@ -7,7 +7,7 @@ window.SigUI = (function () {
   // The office address is fixed for each company: people can include it or leave it out, but not change it.
   var HQ = '1010 N Glebe Rd Ste 610, Arlington, VA 22201';
   var ADDRESS = { pt: HQ, burst: HQ, futures: HQ, bluephx: '34189 Hourglass St, Temecula, CA 92592' };
-  // Social icons, for the companies that have their own accounts: small and grey, on the same line as the website. Each can be left out with its tick box; the links are fixed.
+  // Social icons, for the companies that have their own accounts: small and grey, on the same line as the website. One tick box includes them all or leaves them all out; the links are fixed.
   var SOCIAL = { pt: [['linkedin', 'LinkedIn', 'https://www.linkedin.com/company/phoenixoutcomes'], ['instagram', 'Instagram', 'https://www.instagram.com/phoenixoutcomes'], ['facebook', 'Facebook', 'https://www.facebook.com/phoenixoutcomes']] };
   var ICON = 13;
   var NAVY = '#0D1E40', BODY = '#1D2A44', RULE = '#C9D0DD', FONT = 'Arial,Helvetica,sans-serif';
@@ -69,7 +69,7 @@ window.SigUI = (function () {
     var placeholder = h.file(B.slug + '/sig/headshot.png');
     function preview() { var v = el('div', { class: 'sigpv' }); v.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) e.preventDefault(); }); return v; }      // the links are for the email, not for this page
     var viewPlain = preview(), viewPhoto = preview();
-    function values() { var v = {}; Object.keys(sample).forEach(function (k) { v[k] = shown[k] && !shown[k].checked ? '' : (fields[k].value.trim() || sample[k]); }); v.address = addrOn.checked ? ADDRESS[B.key] : ''; v.social = (SOCIAL[B.key] || []).filter(function (s) { return socialOn[s[0]].checked; }); return v; }
+    function values() { var v = {}; Object.keys(sample).forEach(function (k) { v[k] = shown[k] && !shown[k].checked ? '' : (fields[k].value.trim() || sample[k]); }); v.address = addrOn.checked ? ADDRESS[B.key] : ''; v.social = socialOn && socialOn.checked ? (SOCIAL[B.key] || []) : []; return v; }
     function draw() { if (!pics) return; viewPlain.innerHTML = markup(B, values(), pics, null); viewPhoto.innerHTML = markup(B, values(), pics, photo || placeholder); }
     // The phone number and the email address can each be left out of the signature with the tick box beside them.
     function field(key, label, type, optional) {
@@ -85,11 +85,14 @@ window.SigUI = (function () {
     var addrText = el('p', { class: 'addr', text: ADDRESS[B.key] });
     addrOn.addEventListener('change', function () { addrText.classList.toggle('off', !addrOn.checked); draw(); });
     var addrRow = el('div', { class: 'opt' }, [el('label', { text: 'Office address' }), el('label', { class: 'tick', for: addrOn.id }, [addrOn, 'Include']), addrText]);
-    // the social icons: one tick box each, with nothing to type
-    var socialOn = {}, socialRow = null;
-    if (SOCIAL[B.key]) socialRow = el('div', { class: 'social' }, [el('label', { text: 'Social icons' }), el('div', { class: 'ticks' }, SOCIAL[B.key].map(function (s) {
-      var box = el('input', { type: 'checkbox', checked: true, id: 'sig-' + B.key + '-' + s[0] }); socialOn[s[0]] = box; box.addEventListener('change', draw);
-      return el('label', { class: 'tick', for: box.id }, [box, s[1]]); }))]);
+    // the social icons: all of them or none, with one tick box and nothing to type
+    var socialOn = null, socialRow = null;
+    if (SOCIAL[B.key]) {
+      socialOn = el('input', { type: 'checkbox', checked: true, id: 'sig-' + B.key + '-social-on' });
+      var socialText = el('p', { class: 'addr', text: SOCIAL[B.key].map(function (s) { return s[1]; }).join(', ') });
+      socialOn.addEventListener('change', function () { socialText.classList.toggle('off', !socialOn.checked); draw(); });
+      socialRow = el('div', { class: 'opt' }, [el('label', { text: 'Social icons' }), el('label', { class: 'tick', for: socialOn.id }, [socialOn, 'Include']), socialText]);
+    }
     function copier(view, withPhoto) {
       var b = el('button', { class: 'btn', type: 'button', text: 'Copy this signature', disabled: true });
       b.addEventListener('click', function () {
