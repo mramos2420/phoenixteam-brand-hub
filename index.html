@@ -181,9 +181,14 @@ section>h2{font-size:clamp(21px,2.4vw,26px)}
 .asset .pv{border-radius:16px;border:1px solid transparent} .asset .pv.dark{border-color:rgba(255,255,255,.2)}
 .asset .tx,.small .asset .tx{padding:10px 2px 0;flex-direction:row;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
 .asset h3,.small .asset h3{font-size:14.5px;font-weight:400;color:var(--muted)}
-.asset .acts,.small .asset .acts{margin:0;padding:0;gap:14px;flex-wrap:nowrap}
-.asset .btn,.small .asset .btn.sm{background:none;border:0;border-radius:0;padding:0;color:#FFFFFF;font-weight:600;font-size:13.5px}
-.asset .btn:hover:not([disabled]){opacity:1;text-decoration:underline}
+.asset .tx,.small .asset .tx{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:8px}
+.asset .acts,.small .asset .acts{margin:0;padding:0;gap:6px 12px;flex-wrap:wrap;align-items:center}
+.asset .acts>.btn,.small .asset .acts>.btn.sm{background:#FFFFFF;color:#0D1E40;border:0;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13.5px}
+.asset .acts>.btn:hover:not([disabled]){opacity:.88}
+.asset .more{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.asset .more .btn,.small .asset .more .btn.sm{background:none;border:0;border-radius:0;padding:0;color:var(--muted);font-weight:600;font-size:12.5px;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(255,255,255,.3)}
+.asset .more .btn::before{content:none}
+.asset .more .btn:hover:not([disabled]){color:#FFFFFF;opacity:1}
 .grid{gap:28px 22px} .grid.small{gap:24px 18px}
 .small .asset .tx{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:4px}
 /* Section headings carry the page: larger and heavier than anything inside the boxes, with a rule above each section. */
@@ -326,8 +331,10 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
     return el('article', { class: 'asset' }, [
       el('div', { class: 'pv ' + it.bg }, [el('img', { src: src, alt: B.name + ' ' + it.title.toLowerCase(), loading: 'lazy' })]),
       el('div', { class: 'tx' }, [el('h3', { text: it.title }),
-        el('div', { class: 'acts' }, [dlBtn('PNG', B.slug + '/' + it.file + '.png', it.png, 'sm'), it.svg ? dlBtn('SVG', B.slug + '/' + it.file + '.svg', it.svg, 'sm') : null, it.eps ? dlBtn('EPS', B.slug + '/eps/' + it.file + '.eps', it.eps, 'sm') : null])])]);
+        el('div', { class: 'acts' }, [dlBtn('Download PNG', B.slug + '/' + it.file + '.png', it.png, 'sm'), more([it.svg ? dlBtn('SVG', B.slug + '/' + it.file + '.svg', it.svg, 'sm') : null, it.eps ? dlBtn('EPS', B.slug + '/eps/' + it.file + '.eps', it.eps, 'sm') : null])])])]);
   }
+  // the other formats, in small text after the main button: "or SVG · EPS"
+  function more(btns) { btns = btns.filter(Boolean); if (!btns.length) return null; var kids = ['or ']; btns.forEach(function (b, i) { if (i) kids.push(' \u00b7 '); kids.push(b); }); return el('span', { class: 'more' }, kids); }
   // ------------------------------------------------ the print versions, behind a password
   // Their files are published only encrypted. The password makes the key here in the browser (PBKDF2, then AES-GCM), and the key stays in memory for this visit only.
   var printKey = null;
@@ -352,7 +359,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
     var img = el('img', { alt: B.name + ' ' + it.title.toLowerCase() });
     decrypt(B.slug + '/print/' + it.file + '.png.txt').then(function (buf) { img.src = URL.createObjectURL(new Blob([buf], { type: 'image/png' })); }, function () {});
     return el('article', { class: 'asset' }, [el('div', { class: 'pv ' + it.bg }, [img]),
-      el('div', { class: 'tx' }, [el('h3', { text: it.title }), el('div', { class: 'acts' }, [lockedBtn('PNG', B, it, 'png'), it.svg ? lockedBtn('SVG', B, it, 'svg') : null, it.eps ? lockedBtn('EPS', B, it, 'eps') : null])])]);
+      el('div', { class: 'tx' }, [el('h3', { text: it.title }), el('div', { class: 'acts' }, [lockedBtn('Download PNG', B, it, 'png'), more([it.svg ? lockedBtn('SVG', B, it, 'svg') : null, it.eps ? lockedBtn('EPS', B, it, 'eps') : null])])])]);
   }
   // The main logos: the color logo, the color logo for dark backgrounds, then the icon, which is always third; any other versions follow.
   function mainOrder(list) { var first = ['logo-color', 'logo-color-for-dark', 'icon-color'], pick = function (id) { return list.filter(function (i) { return i.id === id; }); };
@@ -495,10 +502,10 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
       section('signature', 'Email signature', 'Type your details, copy the signature you want, and paste it into your Outlook signature settings.', [SigUI.panel(B, { el: el, toast: toast, file: file, makeBtn: makeBtn })]),
       B.banners.length ? section('linkedin', 'LinkedIn banners', 'Add one to the top of your LinkedIn profile. The logo sits on the right, clear of your profile photo.', [el('div', { class: 'panel' }, [el('div', { class: 'grid', style: 'margin-top:0' }, B.banners.map(function (n) {
         return el('article', { class: 'asset' }, [el('div', { class: 'pv banner' }, [el('img', { src: file(n.thumb), alt: B.name + ' LinkedIn banner, ' + n.title.toLowerCase(), loading: 'lazy' })]),
-          el('div', { class: 'tx' }, [el('h3', { text: n.title }), el('div', { class: 'acts' }, [dlBtn('PNG', n.path, 0, 'sm')])])]); }))])]) : null,
+          el('div', { class: 'tx' }, [el('h3', { text: n.title }), el('div', { class: 'acts' }, [dlBtn('Download PNG', n.path, 0, 'sm')])])]); }))])]) : null,
       B.teams.length ? section('teams', 'Teams backgrounds', 'In a Teams meeting, open Effects and avatars, choose More video effects, then Add new and pick the file. The middle stays clear for you.', [el('div', { class: 'panel' }, [el('div', { class: 'grid', style: 'margin-top:0' }, B.teams.map(function (n) {
         return el('article', { class: 'asset' }, [el('div', { class: 'pv banner' }, [el('img', { src: file(n.thumb), alt: B.name + ' Teams background, ' + n.title.toLowerCase(), loading: 'lazy' })]),
-          el('div', { class: 'tx' }, [el('h3', { text: n.title }), el('div', { class: 'acts' }, [dlBtn('JPG', n.path, 0, 'sm')])])]); }))])]) : null,
+          el('div', { class: 'tx' }, [el('h3', { text: n.title }), el('div', { class: 'acts' }, [dlBtn('Download JPG', n.path, 0, 'sm')])])]); }))])]) : null,
       B.mascots.length ? section('mascots', 'Mascots', 'Flare and Pivot are for friendly moments such as events, swag and chat.', [el('div', { class: 'panel' }, ['Together', 'Flare', 'Pivot'].map(function (who) {
         var list = B.mascots.filter(function (m) { return m.who === who; }); if (who === 'Together') return null;
         if (who === 'Flare') list = B.mascots.filter(function (m) { return m.who === 'Together'; }).concat(list);
