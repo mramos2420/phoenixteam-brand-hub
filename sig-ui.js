@@ -71,7 +71,7 @@ window.SigUI = (function () {
     var viewPlain = preview(), viewPhoto = preview();
     function values() { var v = {}; Object.keys(sample).forEach(function (k) { v[k] = shown[k] && !shown[k].checked ? '' : (fields[k].value.trim() || sample[k]); }); v.address = addrOn.checked ? ADDRESS[B.key] : ''; v.social = socialOn && socialOn.checked ? (SOCIAL[B.key] || []) : []; return v; }
     function draw() { if (!pics) return; viewPlain.innerHTML = markup(B, values(), pics, null); viewPhoto.innerHTML = markup(B, values(), pics, photo || placeholder); }
-    // The phone number and the email address can each be left out of the signature with the tick box beside them.
+    // The phone number can be left out of the signature with the tick box beside it. The email address is required.
     function field(key, label, type, optional) {
       var i = el('input', { type: type || 'text', placeholder: sample[key], autocomplete: 'off', id: 'sig-' + B.key + '-' + key }); fields[key] = i; i.addEventListener('input', draw);
       if (!optional) return el('label', { for: i.id }, [label, i]);
@@ -96,6 +96,8 @@ window.SigUI = (function () {
     function copier(view, withPhoto) {
       var b = el('button', { class: 'btn', type: 'button', text: 'Copy this signature', disabled: true });
       b.addEventListener('click', function () {
+        // the email address is required: a signature is not copied until one is typed in
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.value.trim())) { h.toast('Add your email address first. It is required in the signature.'); fields.email.focus(); return; }
         var html = markup(B, values(), pics, withPhoto ? photo : null), text = plain(B, values());
         function done() { h.toast('Copied. Paste it into your Outlook signature settings.'); }
         function bySelection() {
@@ -130,7 +132,7 @@ window.SigUI = (function () {
 
     return el('div', { class: 'panel sigbox' }, [
       el('div', { class: 'sig' }, [
-        el('div', {}, [field('name', 'Full name'), field('title', 'Job title'), field('phone', 'Phone', 'tel', true), field('email', 'Email', 'email', true), addrRow, socialRow,
+        el('div', {}, [field('name', 'Full name'), field('title', 'Job title'), field('phone', 'Phone', 'tel', true), field('email', 'Email (required)', 'email'), addrRow, socialRow,
           el('div', { class: 'photo' }, [el('label', { text: 'Photo, for the signature with a photo' }), el('div', { class: 'btnrow' }, [add, pick])])]),
         el('div', {}, [
           el('h4', { text: 'Without a photo' }), viewPlain, el('div', { class: 'btnrow' }, [copyPlain]),
