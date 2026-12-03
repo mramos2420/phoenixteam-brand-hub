@@ -9,7 +9,7 @@ window.SigUI = (function () {
   var ADDRESS = { pt: HQ, burst: HQ, futures: HQ, bluephx: '34189 Hourglass St, Temecula, CA 92592' };
   // Social icons, for the companies that have their own accounts. Each can be left out with its tick box; the links themselves are fixed.
   var SOCIAL = { pt: [['linkedin', 'LinkedIn', 'https://www.linkedin.com/company/phoenixoutcomes'], ['instagram', 'Instagram', 'https://www.instagram.com/phoenixoutcomes'], ['facebook', 'Facebook', 'https://www.facebook.com/phoenixoutcomes']] };
-  var ICON = 22;
+  var ICON = 16;
   var NAVY = '#0D1E40', BODY = '#1D2A44', RULE = '#C9D0DD', FONT = 'Arial,Helvetica,sans-serif';
   var LOGO_H = 26, PHOTO = 92, LINE_TALL = [3, 124];
   var cache = {};
@@ -52,9 +52,10 @@ window.SigUI = (function () {
       (contact.length ? p('font-size:13px;line-height:19px;color:' + BODY, contact.join(gap)) : '') +
       (v.address ? p('font-size:13px;line-height:19px;color:' + BODY, esc(v.address)) : '') +
       p('font-size:13px;line-height:19px', '<a href="https://' + site + '" style="color:' + B.text + ';font-weight:bold;text-decoration:none">' + site + '</a>') +
-      (v.social && v.social.length ? '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border:0;margin-top:8px"><tbody><tr>' + v.social.map(function (s) {
-        return '<td style="padding:0 7px 0 0;vertical-align:middle"><a href="' + s[2] + '" style="text-decoration:none">' + img(pics['social-' + s[0]], ICON, ICON, s[1]) + '</a></td>'; }).join('') + '</tr></tbody></table>' : '') +
-      p('padding-top:10px', img(pics.logo, Math.round(LOGO_H * B.logoRatio), LOGO_H, B.name));
+      (v.social && v.social.length
+        ? '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border:0;margin-top:10px"><tbody><tr><td style="padding:0;vertical-align:middle">' + img(pics.logo, Math.round(LOGO_H * B.logoRatio), LOGO_H, B.name) + '</td>' +
+          v.social.map(function (s, i) { return '<td style="padding:0 0 0 ' + (i ? 12 : 22) + 'px;vertical-align:middle"><a href="' + s[2] + '" style="text-decoration:none">' + img(pics['social-' + s[0]], ICON, ICON, s[1]) + '</a></td>'; }).join('') + '</tr></tbody></table>'
+        : p('padding-top:10px', img(pics.logo, Math.round(LOGO_H * B.logoRatio), LOGO_H, B.name)));
     var lead = photo ? cell(PHOTO, 0, img(photo, PHOTO, PHOTO, v.name)) + cell(LINE_TALL[0], 20, line)
       : '<td width="' + (LINE_TALL[0] + 20) + '" style="padding:0 20px 0 0;vertical-align:middle;width:' + LINE_TALL[0] + 'px;min-width:' + LINE_TALL[0] + 'px">' + line + '</td>';
     return '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border:0"><tbody><tr>' + lead + '<td style="padding:0;vertical-align:middle">' + text + '</td></tr></tbody></table>';
