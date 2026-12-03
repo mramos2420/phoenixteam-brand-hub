@@ -7,6 +7,9 @@ window.SigUI = (function () {
   // The office address is fixed for each company: people can include it or leave it out, but not change it.
   var HQ = '1010 N Glebe Rd Ste 610, Arlington, VA 22201';
   var ADDRESS = { pt: HQ, burst: HQ, futures: HQ, bluephx: '34189 Hourglass St, Temecula, CA 92592' };
+  // Social icons, for the companies that have their own accounts. Each can be left out with its tick box; the links themselves are fixed.
+  var SOCIAL = { pt: [['linkedin', 'LinkedIn', 'https://www.linkedin.com/company/phoenixoutcomes'], ['instagram', 'Instagram', 'https://www.instagram.com/phoenixoutcomes'], ['facebook', 'Facebook', 'https://www.facebook.com/phoenixoutcomes']] };
+  var ICON = 22;
   var NAVY = '#0D1E40', BODY = '#1D2A44', RULE = '#C9D0DD', FONT = 'Arial,Helvetica,sans-serif';
   var LOGO_H = 26, PHOTO = 92, LINE_TALL = [3, 124];
   var cache = {};
@@ -49,12 +52,14 @@ window.SigUI = (function () {
       (contact.length ? p('font-size:13px;line-height:19px;color:' + BODY, contact.join(gap)) : '') +
       (v.address ? p('font-size:13px;line-height:19px;color:' + BODY, esc(v.address)) : '') +
       p('font-size:13px;line-height:19px', '<a href="https://' + site + '" style="color:' + B.text + ';font-weight:bold;text-decoration:none">' + site + '</a>') +
+      (v.social && v.social.length ? '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border:0;margin-top:8px"><tbody><tr>' + v.social.map(function (s) {
+        return '<td style="padding:0 7px 0 0;vertical-align:middle"><a href="' + s[2] + '" style="text-decoration:none">' + img(pics['social-' + s[0]], ICON, ICON, s[1]) + '</a></td>'; }).join('') + '</tr></tbody></table>' : '') +
       p('padding-top:10px', img(pics.logo, Math.round(LOGO_H * B.logoRatio), LOGO_H, B.name));
     var lead = photo ? cell(PHOTO, 0, img(photo, PHOTO, PHOTO, v.name)) + cell(LINE_TALL[0], 20, line)
       : '<td width="' + (LINE_TALL[0] + 20) + '" style="padding:0 20px 0 0;vertical-align:middle;width:' + LINE_TALL[0] + 'px;min-width:' + LINE_TALL[0] + 'px">' + line + '</td>';
     return '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border:0"><tbody><tr>' + lead + '<td style="padding:0;vertical-align:middle">' + text + '</td></tr></tbody></table>';
   }
-  function plain(B, v) { return [v.name, v.title, B.name, v.phone, v.email, v.address, SITE[B.key]].filter(Boolean).join('\n'); }
+  function plain(B, v) { return [v.name, v.title, B.name, v.phone, v.email, v.address, SITE[B.key]].concat((v.social || []).map(function (s) { return s[1] + ': ' + s[2]; })).filter(Boolean).join('\n'); }
 
   function panel(B, h) {
     var el = h.el, pics = null, photo = null, fields = {}, shown = {};
@@ -62,7 +67,7 @@ window.SigUI = (function () {
     var placeholder = h.file(B.slug + '/sig/headshot.png');
     function preview() { var v = el('div', { class: 'sigpv' }); v.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) e.preventDefault(); }); return v; }      // the links are for the email, not for this page
     var viewPlain = preview(), viewPhoto = preview();
-    function values() { var v = {}; Object.keys(sample).forEach(function (k) { v[k] = shown[k] && !shown[k].checked ? '' : (fields[k].value.trim() || sample[k]); }); v.address = addrOn.checked ? ADDRESS[B.key] : ''; return v; }
+    function values() { var v = {}; Object.keys(sample).forEach(function (k) { v[k] = shown[k] && !shown[k].checked ? '' : (fields[k].value.trim() || sample[k]); }); v.address = addrOn.checked ? ADDRESS[B.key] : ''; v.social = (SOCIAL[B.key] || []).filter(function (s) { return socialOn[s[0]].checked; }); return v; }
     function draw() { if (!pics) return; viewPlain.innerHTML = markup(B, values(), pics, null); viewPhoto.innerHTML = markup(B, values(), pics, photo || placeholder); }
     // The phone number and the email address can each be left out of the signature with the tick box beside them.
     function field(key, label, type, optional) {
@@ -78,6 +83,11 @@ window.SigUI = (function () {
     var addrText = el('p', { class: 'addr', text: ADDRESS[B.key] });
     addrOn.addEventListener('change', function () { addrText.classList.toggle('off', !addrOn.checked); draw(); });
     var addrRow = el('div', { class: 'opt' }, [el('label', { text: 'Office address' }), el('label', { class: 'tick', for: addrOn.id }, [addrOn, 'Include']), addrText]);
+    // the social icons: one tick box each, with nothing to type
+    var socialOn = {}, socialRow = null;
+    if (SOCIAL[B.key]) socialRow = el('div', { class: 'social' }, [el('label', { text: 'Social icons' }), el('div', { class: 'ticks' }, SOCIAL[B.key].map(function (s) {
+      var box = el('input', { type: 'checkbox', checked: true, id: 'sig-' + B.key + '-' + s[0] }); socialOn[s[0]] = box; box.addEventListener('change', draw);
+      return el('label', { class: 'tick', for: box.id }, [box, s[1]]); }))]);
     function copier(view, withPhoto) {
       var b = el('button', { class: 'btn', type: 'button', text: 'Copy this signature', disabled: true });
       b.addEventListener('click', function () {
@@ -108,13 +118,14 @@ window.SigUI = (function () {
     });
 
     var base = h.file(B.slug + '/sig/');
-    Promise.all([dataUrl(base + 'logo-2x.png'), dataUrl(base + 'divider-tall-2x.png')]).then(function (u) {
-      pics = { logo: u[0], tall: u[1] }; copyPlain.disabled = false; copyPhoto.disabled = !photo; draw();
+    var socials = SOCIAL[B.key] || [];
+    Promise.all([dataUrl(base + 'logo-2x.png'), dataUrl(base + 'divider-tall-2x.png')].concat(socials.map(function (s) { return dataUrl(base + 'social-' + s[0] + '-2x.png'); }))).then(function (u) {
+      pics = { logo: u[0], tall: u[1] }; socials.forEach(function (s, i) { pics['social-' + s[0]] = u[2 + i]; }); copyPlain.disabled = false; copyPhoto.disabled = !photo; draw();
     }, function () { viewPlain.textContent = 'The signature could not be loaded. Reload the page and try again.'; });
 
     return el('div', { class: 'panel sigbox' }, [
       el('div', { class: 'sig' }, [
-        el('div', {}, [field('name', 'Full name'), field('title', 'Job title'), field('phone', 'Phone', 'tel', true), field('email', 'Email', 'email', true), addrRow,
+        el('div', {}, [field('name', 'Full name'), field('title', 'Job title'), field('phone', 'Phone', 'tel', true), field('email', 'Email', 'email', true), addrRow, socialRow,
           el('div', { class: 'photo' }, [el('label', { text: 'Photo, for the signature with a photo' }), el('div', { class: 'btnrow' }, [add, pick])])]),
         el('div', {}, [
           el('h4', { text: 'Without a photo' }), viewPlain, el('div', { class: 'btnrow' }, [copyPlain]),
