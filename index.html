@@ -326,6 +326,8 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
     var b = el('button', { class: 'sw', type: 'button', 'aria-label': 'Copy ' + c.name + ' ' + c.hex }, [el('i', { style: 'background:' + c.hex }), el('span', {}, [el('b', { text: c.name }), el('code', { text: c.hex }), el('code', { text: 'RGB ' + c.rgb }), c.use ? el('em', { text: c.use }) : null, el('span', { class: 'cp', text: 'Click to copy', style: 'padding:0' })])]);
     b.addEventListener('click', function () { copy(c.hex, b); }); return b;
   }
+  // Every logo these pages show is the SVG file, never the PNG. The PNG files are large, for people to download, and a phone draws a large picture
+  // roughly when it has to shrink it to the size of a logo in a menu. An SVG is drawn fresh at whatever size the screen needs.
   function asset(B, it, small) {
     if (it.lock) return lockedAsset(B, it);
     var src = file(B.slug + '/' + it.file + (it.svg ? '.svg' : '.png'));
@@ -357,8 +359,8 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
     return b;
   }
   function lockedAsset(B, it) {
-    var img = el('img', { alt: B.name + ' ' + it.title.toLowerCase() });
-    decrypt(B.slug + '/print/' + it.file + '.png.txt').then(function (buf) { img.src = URL.createObjectURL(new Blob([buf], { type: 'image/png' })); }, function () {});
+    var img = el('img', { alt: B.name + ' ' + it.title.toLowerCase() }), ext = it.svg ? 'svg' : 'png';          // like every logo on these pages, the preview is the SVG, which stays sharp on any screen
+    decrypt(B.slug + '/print/' + it.file + '.' + ext + '.txt').then(function (buf) { img.src = URL.createObjectURL(new Blob([buf], { type: MIME[ext] })); }, function () {});
     return el('article', { class: 'asset' }, [el('div', { class: 'pv ' + it.bg }, [img]),
       el('div', { class: 'tx' }, [el('h3', { text: it.title }), el('div', { class: 'acts' }, [lockedBtn('Download PNG', B, it, 'png'), more([it.svg ? lockedBtn('SVG', B, it, 'svg') : null, it.eps ? lockedBtn('EPS', B, it, 'eps') : null])])])]);
   }
@@ -440,7 +442,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
       DATA.brands.map(function (B) { var c = B.circle; return c.outline.split(/(?=M)/).filter(function (d) { return d.trim(); }).map(function (d) {
         return '<path class="famline" data-k="' + B.key + '" transform="translate(' + (500 - c.cx) + ' 0)" d="' + d + '" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="5" stroke-linejoin="round" pathLength="100"/>'; }).join(''); }).join('') +
       '<circle class="famring" cx="500" cy="500" r="500" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" pathLength="100" transform="rotate(-90 500 500)"/></svg>';
-    DATA.brands.forEach(function (B) { var c = B.circle; stage.appendChild(el('img', { class: 'famicon ' + c.reveal, 'data-k': B.key, src: file(B.slug + '/' + B.file + '-icon-color.png'), alt: '',
+    DATA.brands.forEach(function (B) { var c = B.circle; stage.appendChild(el('img', { class: 'famicon ' + c.reveal, 'data-k': B.key, src: file(B.slug + '/' + B.file + '-icon-color.svg'), alt: '',
       style: 'left:' + ((560 - c.cx) / 11.2) + '%;top:' + (60 / 11.2) + '%;width:' + (c.w / 11.2) + '%;height:' + (1000 / 11.2) + '%;--mx:' + (c.cx / c.w * 100) + '%;--from:' + (c.from || 0) + 'deg' })); });
     // The two birds: their color has to arrive along the blend itself, from the tail round to the head, and in the PhoenixTeam bird that path is a spiral.
     // So each bird starts under a cover of wedges that follow its blend. Every wedge runs from its own start round to the end of the blend, and they are lifted one at a time.
@@ -475,7 +477,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
     var kids = [el('div', { class: 'wrap' }, [
       el('div', { class: 'hero' }, [el('div', { id: 'sec-family', class: 'fam' }, [familyStage()]), el('h1', {}, ['The official brand kit for ', rotator()]), el('p', { text: 'Choose a company to download its logos, colors, fonts, templates and style guide.' })]),
       el('div', { class: 'cards' }, DATA.brands.map(function (B) {
-        return el('a', { class: 'co', href: '#' + B.slug }, [el('div', { class: 'pic' }, [el('img', { src: file(B.slug + '/' + B.file + '-logo-color-for-dark.png'), alt: B.name + ' logo' })]), el('div', { class: 'bar', style: 'background:' + B.blend }),
+        return el('a', { class: 'co', href: '#' + B.slug }, [el('div', { class: 'pic' }, [el('img', { src: file(B.slug + '/' + B.file + '-logo-color-for-dark.svg'), alt: B.name + ' logo' })]), el('div', { class: 'bar', style: 'background:' + B.blend }),
           el('div', { class: 'txt' }, [el('h2', { text: B.name }), el('p', { text: B.about }), el('span', { class: 'go', text: 'Open the ' + B.name + ' page →' })])]);
       })),
     ])];
@@ -489,7 +491,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
       var b = el('button', { type: 'button', text: j[1] }); b.addEventListener('click', function () { var t = document.getElementById('sec-' + j[0]); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); return b; }));
     var band = el('div', { class: 'band' }, [el('div', { class: 'wrap' }, [
       el('a', { class: 'back', href: '#home', text: '← All companies' }),
-      el('img', { class: 'logo', src: file(B.slug + '/' + B.file + '-logo-color-for-dark.png'), alt: B.name }),
+      el('img', { class: 'logo', src: file(B.slug + '/' + B.file + '-logo-color-for-dark.svg'), alt: B.name }),
       el('h1', { text: B.name + ' brand files', style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)' }),
       el('p', { text: B.about }),
       el('div', { class: 'blend', style: 'background:' + B.blend })])]);
@@ -527,7 +529,7 @@ body::after{background:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1p
 
   function route() {
     var h = (location.hash || '').replace('#', ''), B = DATA.brands.filter(function (b) { return b.slug === h; })[0], tool = false && h === 'reformat';
-    nav.replaceChildren.apply(nav, [el('a', { class: 'home', href: '#home', text: 'All Brands', 'aria-current': (B || tool) ? null : 'page' })].concat(DATA.brands.map(function (b) { return el('a', { href: '#' + b.slug, 'aria-label': b.name, 'aria-current': B && b.slug === B.slug ? 'page' : null }, [el('img', { src: file(b.slug + '/' + b.file + '-logo-color-for-dark.png'), alt: '' })]); }), false ? [el('a', { class: 'tool', href: '#reformat', text: 'Reformat a deck', 'aria-current': tool ? 'page' : null })] : []));
+    nav.replaceChildren.apply(nav, [el('a', { class: 'home', href: '#home', text: 'All Brands', 'aria-current': (B || tool) ? null : 'page' })].concat(DATA.brands.map(function (b) { return el('a', { href: '#' + b.slug, 'aria-label': b.name, 'aria-current': B && b.slug === B.slug ? 'page' : null }, [el('img', { src: file(b.slug + '/' + b.file + '-logo-color-for-dark.svg'), alt: '' })]); }), false ? [el('a', { class: 'tool', href: '#reformat', text: 'Reformat a deck', 'aria-current': tool ? 'page' : null })] : []));
     if (tool) app.replaceChildren(RemakeUI.page({ el: el, toast: toast, file: file, brands: DATA.brands, deliver: deliver, colors: (window.BrandDeck && window.BrandDeck.BRANDS) || {} })); else if (B) company(B); else home();
     window.scrollTo(0, 0);
   }
