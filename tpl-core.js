@@ -17,7 +17,7 @@ const BRANDS = {
              blend: [[0, 'D4182A'], [10000, 'E9331F'], [34000, 'F5681E'], [100000, 'FF9A22']], icon: [[0, 'D4182A'], [35000, 'E9331F'], [100000, 'F5681E']],
              titleNote: 'Title slide. Color one phrase of the title orange, the way the website does.' },
   burst:   { accent: '5567E3', onDark: '07B1D8', second: '07B1D8', line: '5567E3', chart: ['5567E3', DEEP, '07B1D8'], tint: 'EEF1FD', tintLine: 'C9D2F8', extra: 'A61CEF',
-             blend: [[0, '07B1D8'], [50000, '5567E3'], [100000, 'A61CEF']], icon: [[0, '07B1D8'], [50000, '5567E3'], [100000, 'A61CEF']], endorse: 'A PhoenixTeam Company' },
+             blend: [[0, '07B1D8'], [50000, '5567E3'], [100000, 'A61CEF']], icon: [[0, '07B1D8'], [50000, '5567E3'], [100000, 'A61CEF']], endorse: 'Powered by PhoenixTeam' },
   bluephx: { accent: '46A4DA', onDark: '46A4DA', second: '46A4DA', line: '46A4DA', chart: ['46A4DA', DEEP, 'EA1F28'], tint: 'EAF4FB', tintLine: 'C2DDF0', extra: 'EA1F28',
              blend: [[0, '46A4DA'], [100000, '46A4DA']], icon: [[0, '46A4DA'], [100000, '46A4DA']], onBlend: '0C1C49' },
   futures: { accent: '01A26C', onDark: 'ACF450', second: 'ACF450', line: '01A26C', chart: ['01A26C', DEEP, 'ACF450'], tint: 'E8F7F1', tintLine: 'BFE6D5', extra: '006E79',

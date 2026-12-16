@@ -4,7 +4,7 @@
 (function (root, factory) { if (typeof module === 'object' && module.exports) module.exports = factory(); else root.LetterDoc = factory(); })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   var SITE = { pt: 'www.phoenixoutcomes.com', burst: 'www.phoenixburst.ai', bluephx: 'www.bluphx.com', futures: 'www.aifutures.com' };
-  var ENDORSE = { burst: 'A PhoenixTeam Company', futures: 'A PhoenixTeam Initiative' };
+  var ENDORSE = { burst: 'Powered by PhoenixTeam', futures: 'A PhoenixTeam Initiative' };
   var NAVY = '0D1E40', BODY = '1D2A44', GREY = '5B6B8C';
   function hx(c) { return String(c).replace('#', '').toUpperCase(); }
 
