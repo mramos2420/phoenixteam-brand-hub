@@ -4,7 +4,7 @@
 (function (root, factory) { if (typeof module === 'object' && module.exports) module.exports = factory(); else root.LetterDoc = factory(); })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   var SITE = { pt: 'www.phoenixoutcomes.com', burst: 'www.phoenixburst.ai', bluephx: 'www.bluphx.com', futures: 'www.aifutures.com' };
-  var ENDORSE = { burst: 'Powered by PhoenixTeam', futures: 'A PhoenixTeam Initiative' };
+  var ENDORSE = { burst: 'A PHOENIXTEAM COMPANY', futures: 'A PhoenixTeam Initiative' };
   var NAVY = '0D1E40', BODY = '1D2A44', GREY = '5B6B8C';
   function hx(c) { return String(c).replace('#', '').toUpperCase(); }
 
@@ -14,7 +14,11 @@
       var single = { line: 240, lineRule: D.LineRuleType.AUTO };
       function line(text, after, o) { return new P(Object.assign({ spacing: { before: 0, after: after, line: 300 }, children: [new T(text)] }, o || {})); }
       var footLeft = [new T({ text: name, bold: true, color: NAVY })];
-      if (ENDORSE[info.key]) footLeft.push(new T({ text: '   ' + ENDORSE[info.key], color: GREY }));
+      if (ENDORSE[info.key]) {      // the line after the name; where it writes PHOENIXTEAM in capitals, that word is bold
+        var words = ENDORSE[info.key], at = words.indexOf('PHOENIXTEAM');
+        if (at < 0) footLeft.push(new T({ text: '   ' + words, color: GREY }));
+        else footLeft.push(new T({ text: '   ' + words.slice(0, at), color: GREY }), new T({ text: 'PHOENIXTEAM', bold: true, color: GREY }), new T({ text: words.slice(at + 11), color: GREY }));
+      }
       return new D.Document({
         creator: name, title: name + ' letterhead', description: 'Letterhead',
         styles: { default: { document: { run: { font: 'Hanken Grotesk', size: 22, color: BODY }, paragraph: { spacing: { after: 200, line: 300 } } } },
