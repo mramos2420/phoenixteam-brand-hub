@@ -49,7 +49,8 @@ window.SigUI = (function () {
     // Each part's height is known from its line height: name 24, title 19 plus 9 below, each contact line 19, the website 19, and the logo 26 plus 10 above.
     var tall = 24 + (v.title ? 19 : 0) + 9 + (contact.length ? 19 : 0) + (v.address ? 19 : 0) + 19 + 10 + LOGO_H;
     var line = '<img src="' + pics.tall + '" width="' + LINE_TALL[0] + '" height="' + tall + '" alt="" style="display:block;width:' + LINE_TALL[0] + 'px;min-width:' + LINE_TALL[0] + 'px;height:' + tall + 'px;border:0">';
-    var web = '<a href="https://' + site + '" style="color:' + B.text + ';font-weight:bold;text-decoration:none">' + site + '</a>';
+    // The website line shows the brand's name, linked to its website, in place of the address written out.
+    var web = '<a href="https://' + site + '" style="color:' + B.text + ';font-weight:bold;text-decoration:none">' + esc(B.name) + '</a>';
     // Both signatures end with the full logo. The one with a photo starts with the photo; the one without starts with the gradient line.
     var text = p('font-size:19px;line-height:24px;font-weight:bold;color:' + NAVY, esc(v.name)) +
       p('font-size:14px;line-height:19px;padding-bottom:9px;color:' + B.text, title) +

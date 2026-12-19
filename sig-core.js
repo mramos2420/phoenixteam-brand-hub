@@ -18,7 +18,8 @@
     const bar = () => sig('   |   ', { color: RULE });
     const contact = () => [
       new P({ spacing: tight({ after: 20 }), children: [sig('000.000.0000'), bar(), sig('name@email.com')] }),
-      new P({ spacing: tight(), children: [sig(SITE[INFO.key] || 'www.website.com', { color: ACC, bold: true })] })];
+      // The website line shows the brand's name, linked to its website, in place of the address written out.
+      new P({ spacing: tight(), children: [new D.ExternalHyperlink({ link: 'https://' + (SITE[INFO.key] || 'www.website.com'), children: [sig(INFO.name, { color: ACC, bold: true })] })] })];
     const details = (withLogo) => [
       new P({ spacing: tight({ after: 20 }), children: [sig('Full Name', { bold: true, size: 29, color: NAVY })] }),
       new P({ spacing: tight({ after: 130 }), children: withLogo ? [sig('Job Title', { size: 21, color: ACC })] : [sig('Job Title', { size: 21, color: ACC }), sig('  |  ', { size: 21, color: RULE }), sig(INFO.name, { size: 21, bold: true, color: NAVY })] })]
